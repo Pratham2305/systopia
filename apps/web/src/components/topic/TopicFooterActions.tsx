@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react';
 import { Bookmark, CheckCircle2, Flag } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { REPO_ISSUES_NEW_URL } from '../../lib/repo.ts';
 import {
   $progressMap,
   initProgressStore,
@@ -54,7 +55,7 @@ export function TopicFooterActions({ topicId, topicTitle, lastReviewed }: TopicF
   const issueBody = encodeURIComponent(
     `Topic ID: \`${topicId}\`\n\nDescribe the technical inaccuracy, unclear step, or suggestion:`,
   );
-  const issueHref = `https://github.com/Pratham2305/systopia/issues/new?title=${issueTitle}&body=${issueBody}`;
+  const issueHref = `${REPO_ISSUES_NEW_URL}?title=${issueTitle}&body=${issueBody}`;
 
   return (
     <footer

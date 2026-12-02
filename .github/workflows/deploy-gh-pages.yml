@@ -11,32 +11,58 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.pages.outputs.ready }}
     steps:
+      - name: Configure GitHub Pages
+        id: configure_pages
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+
+      - name: Check Pages enablement
+        id: pages
+        run: |
+          if [ "${{ steps.configure_pages.outcome }}" != "success" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages is not enabled or configured for this repository; skipping backup deploy."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout
+        if: steps.pages.outputs.ready == 'true'
         uses: actions/checkout@v4
 
       - name: Setup pnpm
+        if: steps.pages.outputs.ready == 'true'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
+        if: steps.pages.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version-file: ".nvmrc"
           cache: "pnpm"
 
       - name: Install dependencies
+        if: steps.pages.outputs.ready == 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Build static site
+        if: steps.pages.outputs.ready == 'true'
+        env:
+          SITE_URL: ${{ steps.configure_pages.outputs.origin }}
         run: pnpm build
 
       - name: Upload Pages artifact
+        if: steps.pages.outputs.ready == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.ready == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
