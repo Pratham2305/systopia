@@ -1,0 +1,16 @@
+---
+interface Props {
+  tradeoffs: string[];
+}
+
+const { tradeoffs } = Astro.props;
+---
+
+<section aria-labelledby="tradeoffs-summary-heading" class="callout-draft p-4 sm:p-5">
+  <h2 id="tradeoffs-summary-heading" class="font-display text-lg font-bold text-[var(--ink)]">
+    Key trade-offs at a glance
+  </h2>
+  <ul class="mt-2 mb-0 list-disc space-y-1.5 pl-5 text-sm text-[var(--ink)]">
+    {tradeoffs.map((item) => <li>{item}</li>)}
+  </ul>
+</section>

@@ -1,0 +1,133 @@
+---
+import InterviewBox from '../components/topic/InterviewBox.astro';
+import { Quiz } from '../components/topic/Quiz.tsx';
+import RelatedTopics from '../components/topic/RelatedTopics.astro';
+import { TopicFooterActions } from '../components/topic/TopicFooterActions.tsx';
+import TopicHeader from '../components/topic/TopicHeader.astro';
+import Tradeoffs from '../components/topic/Tradeoffs.astro';
+import WhenToUse from '../components/topic/WhenToUse.astro';
+import type { QuizFile, TopicFrontmatter } from '../lib/content-schema.ts';
+import type { TopicSummary } from '../lib/topics.ts';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  topic: TopicFrontmatter;
+  quiz: QuizFile;
+  prerequisites: TopicSummary[];
+  related: TopicSummary[];
+}
+
+const { topic, quiz, prerequisites, related } = Astro.props;
+---
+
+<BaseLayout title={`${topic.title} — Systopia`} description={topic.tldr}>
+  <article class="mx-auto max-w-4xl space-y-8">
+    {/* 1. Header */}
+    <TopicHeader topic={topic} />
+
+    {/* 2. The problem + 3. Hero Viz + 4. How it works + 5. Variants + 7/8 Prose */}
+    <div class="topic-prose space-y-6">
+      <slot />
+    </div>
+
+    {/* 6. When to use / When not to use */}
+    <WhenToUse whenToUse={topic.whenToUse} whenNotToUse={topic.whenNotToUse} />
+
+    {/* 7. Trade-offs & limitations summary */}
+    <Tradeoffs tradeoffs={topic.tradeoffs} />
+
+    {/* 9. Say it in an interview */}
+    <InterviewBox interview={topic.interview} />
+
+    {/* 10. Quick check */}
+    <Quiz client:visible topicId={topic.id} items={quiz.items} />
+
+    {/* 11. Related & prerequisites */}
+    <RelatedTopics prerequisites={prerequisites} related={related} />
+
+    {/* 12. Sources */}
+    <section aria-labelledby="sources-heading" class="surface-card space-y-2 p-5">
+      <h2 id="sources-heading" class="font-display text-xl font-bold text-[var(--ink)]">
+        Sources &amp; further reading
+      </h2>
+      <ol class="m-0 list-decimal space-y-1.5 pl-5 text-sm">
+        {
+          topic.sources.map((src) => (
+            <li>
+              <a href={src.url} target="_blank" rel="noopener noreferrer">
+                {src.title}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    {/* 13. Footer actions */}
+    <TopicFooterActions
+      client:visible
+      topicId={topic.id}
+      topicTitle={topic.title}
+      lastReviewed={topic.lastReviewed}
+    />
+  </article>
+</BaseLayout>
+
+<style is:global>
+  .topic-prose h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .topic-prose h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .topic-prose p,
+  .topic-prose ul,
+  .topic-prose ol {
+    max-width: 72ch;
+    color: var(--ink);
+  }
+
+  .topic-prose ul,
+  .topic-prose ol {
+    padding-left: 1.25rem;
+  }
+
+  .topic-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--paper-elevated);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    font-size: 0.9rem;
+  }
+
+  .topic-prose th,
+  .topic-prose td {
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .topic-prose th {
+    background-color: var(--paper-recessed);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .topic-prose pre {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+</style>

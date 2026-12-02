@@ -1,0 +1,29 @@
+---
+interface Props {
+  whenToUse: string[];
+  whenNotToUse: string[];
+}
+
+const { whenToUse, whenNotToUse } = Astro.props;
+---
+
+<section aria-labelledby="when-to-use-heading" class="space-y-3">
+  <h2 id="when-to-use-heading" class="font-display text-2xl font-bold text-[var(--ink)]">
+    When to use / When not to use
+  </h2>
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="surface-card border-l-4 p-4 sm:p-5" style="border-left-color: var(--ok);">
+      <h3 class="font-display text-base font-bold text-[var(--ok)]">When to use</h3>
+      <ul class="mt-2 mb-0 list-disc space-y-1.5 pl-5 text-sm text-[var(--ink)]">
+        {whenToUse.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+    <div class="surface-card border-l-4 p-4 sm:p-5" style="border-left-color: var(--fail);">
+      <h3 class="font-display text-base font-bold text-[var(--fail)]">When not to use</h3>
+      <ul class="mt-2 mb-0 list-disc space-y-1.5 pl-5 text-sm text-[var(--ink)]">
+        {whenNotToUse.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>

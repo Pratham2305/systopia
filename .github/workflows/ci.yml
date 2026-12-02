@@ -35,6 +35,9 @@ jobs:
           pnpm credits:gen
           git diff --exit-code CREDITS.md
 
+      - name: Validate content schemas & cross-references
+        run: pnpm validate:content
+
       - name: Typecheck
         run: pnpm typecheck
 

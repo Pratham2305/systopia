@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DISTRICT_LIST } from '../../lib/districts.ts';
+import { getAllTopics, toTopicSummary } from '../../lib/topics.ts';
+
+const allEntries = await getAllTopics();
+const allSummaries = allEntries.map(toTopicSummary);
+
+const topicsByDistrict = new Map<string, typeof allSummaries>();
+for (const summary of allSummaries) {
+  const list = topicsByDistrict.get(summary.district) ?? [];
+  list.push(summary);
+  topicsByDistrict.set(summary.district, list);
+}
+---
+
+<BaseLayout
+  title="Topic Index — Systopia"
+  description="Accessible field-notebook index of all System Design topics across Systopia's districts."
+>
+  <div class="space-y-8">
+    <header class="space-y-3">
+      <p class="font-mono-code text-xs text-[var(--ink-muted)]">ACCESSIBLE LIST VIEW</p>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="font-display text-3xl font-extrabold text-[var(--ink)] sm:text-4xl">
+            System Design Topic Index
+          </h1>
+          <p class="mt-2 mb-0 max-w-prose text-[var(--ink-muted)]">
+            Every building on the Systopia map is also available here as a fast, keyboard-first
+            directory.
+          </p>
+        </div>
+
+        <div class="surface-card px-4 py-2.5 font-mono-code text-xs text-[var(--ink)]">
+          <span id="learn-summary-count">{allSummaries.length} topics authored</span>
+          <span aria-hidden="true"> · </span>
+          <span id="learn-learned-count">0 learned</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="space-y-8">
+      {
+        DISTRICT_LIST.map((district) => {
+          const districtTopics = topicsByDistrict.get(district.id) ?? [];
+          return (
+            <section
+              aria-labelledby={`district-${district.id}`}
+              class="surface-card p-5 sm:p-6"
+              style={`border-left: 4px solid var(${district.accentVar});`}
+            >
+              <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border)] pb-3">
+                <div>
+                  <h2 id={`district-${district.id}`} class="font-display text-xl font-bold text-[var(--ink)]">
+                    <a href={`/learn/${district.id}`} class="text-[var(--ink)] no-underline hover:underline">
+                      {district.name}
+                    </a>
+                  </h2>
+                  <p class="mt-1 mb-0 text-sm text-[var(--ink-muted)]">{district.description}</p>
+                </div>
+                <span class="font-mono-code text-xs text-[var(--ink-muted)]">
+                  {districtTopics.length} {districtTopics.length === 1 ? 'topic' : 'topics'}
+                </span>
+              </div>
+
+              {districtTopics.length === 0 ? (
+                <p class="mt-4 mb-0 font-mono-code text-xs text-[var(--ink-muted)]">
+                  Topics scheduled for Phase 4 catalog expansion.
+                </p>
+              ) : (
+                <ul class="m-0 mt-4 grid list-none gap-3 p-0 sm:grid-cols-2">
+                  {districtTopics.map((topic) => (
+                    <li class="rounded-md border border-[var(--border)] bg-[var(--paper)] p-4 transition-colors hover:border-[var(--border-strong)]">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <a href={topic.href} class="font-display text-base font-bold">
+                          {topic.title}
+                        </a>
+                        <span
+                          data-topic-progress-id={topic.id}
+                          class="rounded-full border border-[var(--border)] bg-[var(--paper-elevated)] px-2 py-0.5 font-mono-code text-[11px] text-[var(--ink-muted)]"
+                        >
+                          unseen
+                        </span>
+                      </div>
+                      <p class="mt-1.5 mb-2 text-sm text-[var(--ink-muted)]">{topic.tldr}</p>
+                      <div class="flex flex-wrap items-center gap-2 font-mono-code text-[11px] text-[var(--ink-muted)]">
+                        <span>Tier {topic.tier}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>~{topic.readMinutes} min</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{topic.interviewFrequency}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{topic.status}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <script>
+    import { $progressMap, initProgressStore } from '../../stores/progress.ts';
+
+    function renderBadges(map: Record<string, { state: string }>) {
+      const badges = document.querySelectorAll<HTMLElement>('[data-topic-progress-id]');
+      let learnedCount = 0;
+      badges.forEach((el) => {
+        const id = el.dataset.topicProgressId;
+        if (!id) return;
+        const state = map[id]?.state ?? 'unseen';
+        el.textContent = state;
+        if (state === 'learned') {
+          learnedCount += 1;
+          el.style.borderColor = 'var(--ok)';
+          el.style.color = 'var(--ok)';
+          el.style.backgroundColor = 'var(--ok-surface)';
+        } else if (state === 'visited') {
+          el.style.borderColor = 'var(--info)';
+          el.style.color = 'var(--info)';
+          el.style.backgroundColor = 'var(--info-surface)';
+        }
+      });
+      const summary = document.getElementById('learn-learned-count');
+      if (summary) {
+        summary.textContent = `${learnedCount} learned`;
+      }
+    }
+
+    void initProgressStore().then(() => {
+      renderBadges($progressMap.get());
+      $progressMap.subscribe(renderBadges);
+    });
+  </script>
+</BaseLayout>

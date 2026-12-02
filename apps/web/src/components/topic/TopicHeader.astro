@@ -1,0 +1,76 @@
+---
+import type { TopicFrontmatter } from '../../lib/content-schema.ts';
+import { DISTRICTS } from '../../lib/districts.ts';
+import { TopicStatusChip } from './TopicStatusChip.tsx';
+
+interface Props {
+  topic: TopicFrontmatter;
+}
+
+const { topic } = Astro.props;
+const district = DISTRICTS[topic.district];
+
+const difficultyLabels: Record<1 | 2 | 3, string> = {
+  1: 'Level 1 · Core',
+  2: 'Level 2 · Intermediate',
+  3: 'Level 3 · Advanced',
+};
+
+const statusBadgeClasses: Record<TopicFrontmatter['status'], string> = {
+  draft: 'border-[var(--warn)] bg-[var(--warn-surface)] text-[var(--warn)]',
+  review: 'border-[var(--info)] bg-[var(--info-surface)] text-[var(--info)]',
+  published: 'border-[var(--ok)] bg-[var(--ok-surface)] text-[var(--ok)]',
+};
+---
+
+<header class="surface-card space-y-4 p-5 sm:p-6" style={`border-top: 4px solid var(${district.accentVar});`}>
+  <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 font-mono-code text-xs text-[var(--ink-muted)]">
+    <a href="/learn">Topic Index</a>
+    <span aria-hidden="true">/</span>
+    <a href={`/learn/${district.id}`}>{district.name}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page" class="text-[var(--ink)]">{topic.title}</span>
+  </nav>
+
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class={`inline-flex items-center rounded-full border px-2.5 py-0.5 font-mono-code text-xs font-semibold ${statusBadgeClasses[topic.status]}`}>
+          Status: {topic.status}
+        </span>
+        <span class="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--paper)] px-2.5 py-0.5 font-mono-code text-xs text-[var(--ink-muted)]">
+          Tier {topic.tier}
+        </span>
+        <span class="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--paper)] px-2.5 py-0.5 font-mono-code text-xs text-[var(--ink-muted)]">
+          Frequency: {topic.interviewFrequency}
+        </span>
+      </div>
+
+      <h1 class="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+        {topic.title}
+      </h1>
+    </div>
+
+    <TopicStatusChip client:load topicId={topic.id} />
+  </div>
+
+  <p class="m-0 max-w-prose text-base font-medium text-[var(--ink)] sm:text-lg">
+    {topic.tldr}
+  </p>
+
+  <div class="flex flex-wrap items-center gap-3 border-t border-[var(--border)] pt-3 text-xs text-[var(--ink-muted)] font-mono-code">
+    <span>{difficultyLabels[topic.difficulty]}</span>
+    <span aria-hidden="true">·</span>
+    <span>~{topic.readMinutes} min read</span>
+    <span aria-hidden="true">·</span>
+    <div class="flex flex-wrap items-center gap-1.5">
+      {
+        topic.tags.map((tag) => (
+          <span class="rounded bg-[var(--paper-recessed)] px-2 py-0.5 text-[var(--ink)]">
+            #{tag}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</header>

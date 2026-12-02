@@ -1,0 +1,36 @@
+---
+import type { TopicFrontmatter } from '../../lib/content-schema.ts';
+
+interface Props {
+  interview: TopicFrontmatter['interview'];
+}
+
+const { interview } = Astro.props;
+---
+
+<section aria-labelledby="interview-heading" class="surface-card space-y-4 p-5 sm:p-6">
+  <div>
+    <p class="font-mono-code text-xs text-[var(--ink-muted)]">SAY IT IN AN INTERVIEW</p>
+    <h2 id="interview-heading" class="mt-1 font-display text-2xl font-bold text-[var(--ink)]">
+      30-second pitch &amp; follow-ups
+    </h2>
+  </div>
+
+  <blockquote class="m-0 rounded-md border border-[var(--border)] bg-[var(--paper)] p-4 text-sm text-[var(--ink)] sm:text-base">
+    {interview.thirtySecond}
+  </blockquote>
+
+  <div class="space-y-2">
+    <h3 class="font-display text-base font-bold text-[var(--ink)]">Likely follow-up questions</h3>
+    {
+      interview.followUps.map((item) => (
+        <details class="rounded-md border border-[var(--border)] bg-[var(--paper)] px-4 py-2.5">
+          <summary class="cursor-pointer font-display text-sm font-semibold text-[var(--ink)]">
+            {item.q}
+          </summary>
+          <p class="mt-2 mb-0 text-sm text-[var(--ink-muted)]">{item.hint}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>

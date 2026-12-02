@@ -1,0 +1,51 @@
+---
+import { render } from 'astro:content';
+import TopicLayout from '../../../layouts/TopicLayout.astro';
+import {
+  getAllTopics,
+  getTopicSlug,
+  loadTopicQuiz,
+  type SystemDesignEntry,
+  toTopicSummary,
+} from '../../../lib/topics.ts';
+
+export async function getStaticPaths() {
+  const entries = await getAllTopics();
+  const byId = new Map(entries.map((entry) => [entry.data.id, toTopicSummary(entry)]));
+
+  return entries.map((entry) => ({
+    params: {
+      district: entry.data.district,
+      slug: getTopicSlug(entry),
+    },
+    props: {
+      entry,
+      prerequisites: entry.data.prerequisites
+        .map((id) => byId.get(id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+      related: entry.data.related
+        .map((id) => byId.get(id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    },
+  }));
+}
+
+interface Props {
+  entry: SystemDesignEntry;
+  prerequisites: ReturnType<typeof toTopicSummary>[];
+  related: ReturnType<typeof toTopicSummary>[];
+}
+
+const { entry, prerequisites, related } = Astro.props;
+const { Content } = await render(entry);
+const quiz = loadTopicQuiz(entry);
+---
+
+<TopicLayout
+  topic={entry.data}
+  quiz={quiz}
+  prerequisites={prerequisites}
+  related={related}
+>
+  <Content />
+</TopicLayout>

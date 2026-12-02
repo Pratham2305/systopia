@@ -1,5 +1,6 @@
 ---
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { CommandPalette } from '../components/ui/CommandPalette.tsx';
 import '../styles/global.css';
 
 interface Props {
@@ -76,6 +77,7 @@ const navLinks = [
               );
             })
           }
+          <CommandPalette client:load />
           <ThemeToggle />
         </nav>
       </div>

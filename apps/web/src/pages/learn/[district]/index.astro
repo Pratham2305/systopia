@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { DISTRICT_LIST, type DistrictMeta } from '../../../lib/districts.ts';
+import { getAllTopics, toTopicSummary } from '../../../lib/topics.ts';
+
+export async function getStaticPaths() {
+  const allTopics = (await getAllTopics()).map(toTopicSummary);
+  return DISTRICT_LIST.map((district) => ({
+    params: { district: district.id },
+    props: {
+      district,
+      topics: allTopics.filter((t) => t.district === district.id),
+    },
+  }));
+}
+
+interface Props {
+  district: DistrictMeta;
+  topics: ReturnType<typeof toTopicSummary>[];
+}
+
+const { district, topics } = Astro.props;
+---
+
+<BaseLayout title={`${district.name} — Systopia`} description={district.description}>
+  <div class="space-y-6">
+    <nav aria-label="Breadcrumb" class="font-mono-code text-xs text-[var(--ink-muted)]">
+      <a href="/learn">Topic Index</a>
+      <span aria-hidden="true"> / </span>
+      <span aria-current="page" class="text-[var(--ink)]">{district.name}</span>
+    </nav>
+
+    <header class="surface-card space-y-2 p-6" style={`border-top: 4px solid var(${district.accentVar});`}>
+      <p class="font-mono-code text-xs text-[var(--ink-muted)]">{district.metaphor}</p>
+      <h1 class="font-display text-3xl font-extrabold text-[var(--ink)]">{district.name}</h1>
+      <p class="m-0 max-w-prose text-[var(--ink-muted)]">{district.description}</p>
+    </header>
+
+    {
+      topics.length === 0 ? (
+        <section class="surface-card p-6 text-sm text-[var(--ink-muted)]">
+          <p class="m-0">
+            No topics have been authored in {district.name} yet. They will arrive in Phase 4.
+          </p>
+        </section>
+      ) : (
+        <ul class="m-0 grid list-none gap-4 p-0 sm:grid-cols-2">
+          {topics.map((topic) => (
+            <li class="surface-card p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <a href={topic.href} class="font-display text-lg font-bold">
+                  {topic.title}
+                </a>
+                <span class="font-mono-code text-xs text-[var(--ink-muted)]">
+                  Tier {topic.tier} · {topic.status}
+                </span>
+              </div>
+              <p class="mt-2 mb-3 text-sm text-[var(--ink-muted)]">{topic.tldr}</p>
+              <div class="font-mono-code text-xs text-[var(--ink-muted)]">
+                ~{topic.readMinutes} min · {topic.interviewFrequency}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</BaseLayout>

@@ -1,0 +1,61 @@
+---
+import type { TopicSummary } from '../../lib/topics.ts';
+
+interface Props {
+  prerequisites: TopicSummary[];
+  related: TopicSummary[];
+}
+
+const { prerequisites, related } = Astro.props;
+---
+
+<section aria-labelledby="related-heading" class="space-y-4">
+  <h2 id="related-heading" class="font-display text-2xl font-bold text-[var(--ink)]">
+    Prerequisites &amp; related topics
+  </h2>
+
+  {
+    prerequisites.length === 0 && related.length === 0 ? (
+      <p class="text-sm text-[var(--ink-muted)]">
+        No prerequisite topics required for this standalone foundation.
+      </p>
+    ) : (
+      <div class="grid gap-4 md:grid-cols-2">
+        {prerequisites.length > 0 && (
+          <div class="surface-card space-y-2 p-4">
+            <h3 class="font-display text-base font-bold text-[var(--ink)]">Prerequisites</h3>
+            <ul class="m-0 list-none space-y-2 p-0">
+              {prerequisites.map((item) => (
+                <li>
+                  <a href={item.href} class="font-display font-semibold">
+                    {item.title}
+                  </a>
+                  <p class="m-0 text-xs text-[var(--ink-muted)]">{item.tldr}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {related.length > 0 && (
+          <div class="surface-card space-y-2 p-4">
+            <h3 class="font-display text-base font-bold text-[var(--ink)]">Related topics</h3>
+            <ul class="m-0 list-none space-y-2 p-0">
+              {related.map((item) => (
+                <li>
+                  <a href={item.href} class="font-display font-semibold">
+                    {item.title}
+                  </a>
+                  <span class="ml-2 font-mono-code text-xs text-[var(--ink-muted)]">
+                    ({item.districtName})
+                  </span>
+                  <p class="m-0 text-xs text-[var(--ink-muted)]">{item.tldr}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    )
+  }
+</section>
