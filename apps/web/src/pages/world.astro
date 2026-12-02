@@ -1,34 +1,72 @@
 ---
+import { WorldExperience } from '../components/world/WorldExperience.tsx';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getWorldRegistryData } from '../lib/world-registry.ts';
+
+const worldData = await getWorldRegistryData();
 ---
 
 <BaseLayout
   title="World Map — Systopia"
-  description="The walkable 2D Systopia overworld is scheduled for Phase 3."
+  description="Explore the walkable 2D Systopia overworld across 16 districts, enter topic buildings, track progress, and launch interactive simulations."
+  noindex={true}
 >
-  <article class="surface-card max-w-2xl p-6 sm:p-8">
-    <p class="font-mono-code text-xs text-[var(--ink-muted)]">PHASE 3 MILESTONE</p>
-    <h1 class="mt-2 font-display text-3xl font-bold text-[var(--ink)]">
-      Overworld Map (Coming in Phase 3)
-    </h1>
-    <p class="mt-3 text-[var(--ink-muted)]">
-      The Phaser 3 walkable 2D world — with keyboard/click-to-move navigation, district tilesets,
-      hover tooltips, minimap, and fast-travel — will be built in Phase 3 after the content pipeline
-      and visualization engine are in place.
-    </p>
-    <div class="mt-6 flex flex-wrap gap-3">
-      <a
-        href="/"
-        class="inline-flex min-h-11 items-center rounded-md bg-[var(--blueprint)] px-4 py-2 font-display text-sm font-semibold text-[var(--blueprint-ink)] no-underline"
-      >
-        Back to landing preview
-      </a>
+  <WorldExperience client:only="react" layout={worldData.layout}>
+    <div slot="fallback" aria-label="Loading world map" class="space-y-4">
+      <div class="surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-3 w-3 rounded-full bg-[var(--district-foundations)]" aria-hidden="true"></span>
+          <div>
+            <p class="m-0 font-display text-lg font-bold text-[var(--ink)] sm:text-xl">
+              Foundations Village
+            </p>
+            <p class="m-0 font-mono-code text-xs text-[var(--ink-muted)]">
+              Initializing 2D overworld across 16 districts...
+            </p>
+          </div>
+        </div>
+        <a
+          href="/learn"
+          class="inline-flex min-h-11 items-center rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 font-display text-sm font-semibold text-[var(--ink)] no-underline"
+        >
+          List view
+        </a>
+      </div>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
+        <div class="surface-card overflow-hidden">
+          <div class="flex h-[460px] items-center justify-center bg-[var(--paper-recessed)] sm:h-[540px]">
+            <p class="font-mono-code text-xs text-[var(--ink-muted)]">
+              Loading Systopia map...
+            </p>
+          </div>
+          <div class="border-t border-[var(--border)] bg-[var(--paper-elevated)] px-4 py-2.5">
+            <p class="m-0 font-mono-code text-xs text-[var(--ink-muted)]">
+              Preparing districts and paths...
+            </p>
+          </div>
+        </div>
+        <div class="space-y-4">
+          <div class="surface-card h-64 p-3"></div>
+          <div class="surface-card h-48 p-3"></div>
+        </div>
+      </div>
+    </div>
+  </WorldExperience>
+
+  <noscript>
+    <article class="surface-card mt-4 p-6">
+      <h2 class="font-display text-xl font-bold text-[var(--ink)]">
+        JavaScript required for interactive 2D map
+      </h2>
+      <p class="mt-2 text-sm text-[var(--ink-muted)]">
+        Every topic, architectural guide, and quiz is readable without the 2D canvas in the Topic Index.
+      </p>
       <a
         href="/learn"
-        class="inline-flex min-h-11 items-center rounded-md border border-[var(--border-strong)] px-4 py-2 font-display text-sm font-semibold text-[var(--ink)] no-underline"
+        class="mt-4 inline-flex min-h-11 items-center rounded-md bg-[var(--blueprint)] px-4 py-2 font-display text-sm font-semibold text-[var(--blueprint-ink)] no-underline"
       >
-        Open topic index
+        Open Topic Index
       </a>
-    </div>
-  </article>
+    </article>
+  </noscript>
 </BaseLayout>

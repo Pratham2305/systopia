@@ -13,6 +13,13 @@ export async function waitForViz(_page: Page, section: Locator): Promise<void> {
   await expect(section.getByRole('button', { name: 'Step', exact: true })).toBeEnabled();
 }
 
+export async function waitForWorldReady(page: Page): Promise<Locator> {
+  const root = page.getByTestId('world-root');
+  await expect(root).toBeVisible({ timeout: 15_000 });
+  await expect(root).toHaveAttribute('data-ready', 'true', { timeout: 15_000 });
+  return root;
+}
+
 export async function waitForSaved(locator: Locator): Promise<void> {
   await expect(locator).toHaveAttribute('data-saving', 'false');
 }

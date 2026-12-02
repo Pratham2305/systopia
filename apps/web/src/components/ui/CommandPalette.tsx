@@ -14,12 +14,14 @@ export function CommandPalette() {
   const [items, setItems] = useState<TopicSummary[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [isWorldPage, setIsWorldPage] = useState(false);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setHydrated(true);
+    setIsWorldPage(window.location.pathname.startsWith('/world'));
   }, []);
 
   const loadIndex = useCallback(async () => {
@@ -40,6 +42,7 @@ export function CommandPalette() {
   const openPalette = useCallback(() => {
     setOpen(true);
     setActiveIdx(0);
+    setIsWorldPage(window.location.pathname.startsWith('/world'));
     void loadIndex();
   }, [loadIndex]);
 
@@ -50,6 +53,23 @@ export function CommandPalette() {
       triggerRef.current?.focus();
     });
   }, []);
+
+  const activateTarget = useCallback(
+    (target: TopicSummary) => {
+      if (isWorldPage) {
+        window.dispatchEvent(
+          new CustomEvent('systopia:world-teleport', {
+            detail: { id: target.id, title: target.title, href: target.href },
+          }),
+        );
+        setOpen(false);
+        setQuery('');
+        return;
+      }
+      window.location.href = target.href;
+    },
+    [isWorldPage],
+  );
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -148,11 +168,16 @@ export function CommandPalette() {
                   } else if (e.key === 'Enter' && safeActiveIdx >= 0) {
                     const target = filtered[safeActiveIdx];
                     if (target) {
-                      window.location.href = target.href;
+                      e.preventDefault();
+                      activateTarget(target);
                     }
                   }
                 }}
-                placeholder="Search topics, tags, or districts..."
+                placeholder={
+                  isWorldPage
+                    ? 'Fast-travel to a topic building on the map...'
+                    : 'Search topics, tags, or districts...'
+                }
                 className="h-10 w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
               />
               <button
@@ -181,24 +206,61 @@ export function CommandPalette() {
               {filtered.map((item, idx) => {
                 const isSelected = idx === safeActiveIdx;
                 return (
-                  <li key={item.id}>
-                    <a
-                      href={item.href}
-                      onMouseEnter={() => setActiveIdx(idx)}
-                      className={`block rounded-md px-3 py-2.5 no-underline ${
-                        isSelected
-                          ? 'bg-[var(--paper-recessed)] text-[var(--ink)]'
-                          : 'text-[var(--ink)] hover:bg-[var(--paper-recessed)]'
-                      }`}
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-display text-sm font-bold">{item.title}</span>
-                        <span className="font-mono-code text-xs text-[var(--ink-muted)]">
-                          {item.districtName} · Tier {item.tier}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 mb-0 text-xs text-[var(--ink-muted)]">{item.tldr}</p>
-                    </a>
+                  <li
+                    key={item.id}
+                    className={`flex items-stretch justify-between gap-2 rounded-md ${
+                      isSelected ? 'bg-[var(--paper-recessed)]' : 'hover:bg-[var(--paper-recessed)]'
+                    }`}
+                  >
+                    {isWorldPage ? (
+                      <button
+                        type="button"
+                        onMouseEnter={() => setActiveIdx(idx)}
+                        onClick={() => activateTarget(item)}
+                        className="flex-1 px-3 py-2.5 text-left text-[var(--ink)]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-display text-sm font-bold">{item.title}</span>
+                          <span className="font-mono-code text-xs text-[var(--ink-muted)]">
+                            Teleport · {item.districtName}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 mb-0 text-xs text-[var(--ink-muted)]">{item.tldr}</p>
+                      </button>
+                    ) : (
+                      <a
+                        href={item.href}
+                        onMouseEnter={() => setActiveIdx(idx)}
+                        className="block flex-1 px-3 py-2.5 text-[var(--ink)] no-underline"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-display text-sm font-bold">{item.title}</span>
+                          <span className="font-mono-code text-xs text-[var(--ink-muted)]">
+                            {item.districtName} · Tier {item.tier}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 mb-0 text-xs text-[var(--ink-muted)]">{item.tldr}</p>
+                      </a>
+                    )}
+                    {isWorldPage ? (
+                      <a
+                        href={item.href}
+                        aria-label="Open topic page"
+                        title={`Open ${item.title} topic page`}
+                        className="inline-flex min-h-11 shrink-0 items-center px-2.5 font-mono-code text-xs text-[var(--accent-link)] no-underline"
+                      >
+                        Open
+                      </a>
+                    ) : (
+                      <a
+                        href={`/world?focus=${item.id}`}
+                        aria-label="Show on World Map"
+                        title={`Locate ${item.title} on World Map`}
+                        className="inline-flex min-h-11 shrink-0 items-center px-2.5 font-mono-code text-xs text-[var(--accent-link)] no-underline"
+                      >
+                        Map
+                      </a>
+                    )}
                   </li>
                 );
               })}

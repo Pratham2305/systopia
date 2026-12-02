@@ -21,6 +21,7 @@
     "@systopia/viz-components": "workspace:*",
     "@systopia/viz-core": "workspace:*",
     "@systopia/viz-react": "workspace:*",
+    "@systopia/world": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "idb-keyval": "^6.3.0",
