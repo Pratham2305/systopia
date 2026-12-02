@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { runAxe, waitForHydrated, waitForSaved } from './helpers.ts';
 
 test.describe('Phase 1 content pipeline, topic template, progress & search', () => {
   test('navigates /learn -> topic -> quiz -> mark learned and persists across reload', async ({
@@ -10,42 +10,47 @@ test.describe('Phase 1 content pipeline, topic template, progress & search', () 
       'System Design Topic Index',
     );
 
-    const learnAxe = await new AxeBuilder({ page }).analyze();
+    const learnAxe = await runAxe(page);
     expect(learnAxe.violations).toEqual([]);
 
     await page.getByRole('link', { name: 'Load Balancing' }).click();
     await expect(page).toHaveURL(/\/learn\/gateway\/load-balancing\/?$/);
 
-    // Visited state auto-recorded on topic visit
+    // Visited state auto-recorded on topic visit after hydration & IDB init
     const chip = page.getByTestId('topic-progress-chip');
+    await waitForHydrated(chip);
     await expect(chip).toContainText('Visited');
 
-    // Complete MCQ questions (scroll down to trigger client:visible hydration)
-    const quizHeading = page.getByRole('heading', { name: 'Verify your understanding' });
-    await quizHeading.scrollIntoViewIfNeeded();
+    // Complete MCQ questions after Quiz hydrates
+    const quiz = page.getByTestId('topic-quiz');
+    await waitForHydrated(quiz);
 
-    await page.getByRole('button', { name: 'Least-connections' }).click();
-    await page
+    await quiz.getByRole('button', { name: 'Least-connections' }).click();
+    await quiz
       .getByRole('button', {
         name: 'To route requests based on HTTP URL paths, headers, or cookies',
       })
       .click();
-    await expect(page.getByText('Score: 2/2 (2 answered)')).toBeVisible();
+    await expect(quiz.getByText('Score: 2/2 (2 answered)')).toBeVisible();
+    await waitForSaved(quiz);
 
-    // Mark as learned
-    const learnBtn = page.getByRole('button', { name: 'Mark as learned' });
-    await learnBtn.scrollIntoViewIfNeeded();
-    await learnBtn.click();
-    await expect(page.getByRole('button', { name: 'Marked as learned' })).toBeVisible();
+    // Mark as learned after footer actions hydrate & finish saving to IndexedDB
+    const footer = page.getByTestId('topic-footer-actions');
+    await waitForHydrated(footer);
+    await footer.getByRole('button', { name: 'Mark as learned' }).click();
+    await expect(footer.getByRole('button', { name: 'Marked as learned' })).toBeVisible();
     await expect(chip).toContainText('Learned');
+    await waitForSaved(footer);
 
     // Verify persistence across reload
     await page.reload();
-    await expect(page.getByTestId('topic-progress-chip')).toContainText('Learned');
+    const reloadedChip = page.getByTestId('topic-progress-chip');
+    await waitForHydrated(reloadedChip);
+    await expect(reloadedChip).toContainText('Learned');
     await expect(page.getByText('Quiz best: 100%')).toBeVisible();
 
     // Verify zero axe violations on topic page
-    const topicAxe = await new AxeBuilder({ page }).analyze();
+    const topicAxe = await runAxe(page);
     expect(topicAxe.violations).toEqual([]);
   });
 
@@ -53,6 +58,7 @@ test.describe('Phase 1 content pipeline, topic template, progress & search', () 
     page,
   }) => {
     await page.goto('/learn');
+    await waitForHydrated(page.getByTestId('command-palette-trigger'));
     await page.keyboard.press('Control+k');
 
     const dialog = page.getByRole('dialog', { name: 'Search topics' });
