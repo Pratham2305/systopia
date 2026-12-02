@@ -18,9 +18,14 @@ interface Props {
 }
 
 const { topic, quiz, prerequisites, related } = Astro.props;
+const isUnpublished = topic.status !== 'published';
 ---
 
-<BaseLayout title={`${topic.title} — Systopia`} description={topic.tldr}>
+<BaseLayout
+  title={`${topic.title} — Systopia`}
+  description={topic.tldr}
+  noindex={isUnpublished}
+>
   <article class="mx-auto max-w-4xl min-w-0 space-y-8">
     {/* 1. Header */}
     <TopicHeader topic={topic} />

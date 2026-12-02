@@ -21,9 +21,9 @@ items:
     explanation: Token Bucket accumulates unused capacity up to its burst ceiling, allowing temporary spikes until tokens run out, whereas a strict Leaky Bucket meters output evenly at the drain rate.
   - id: redis-atomicity-flashcard
     type: flip
-    question: Why do distributed Redis rate limiters rely on atomic operations or Lua scripts instead of separate GET and SET calls?
-    answer: Separate GET then SET creates a read-modify-write race under concurrent requests, letting multiple workers observe capacity simultaneously and exceed the quota.
-    explanation: Running check-and-increment atomically on Redis serializes concurrent evaluations for the same key cleanly.
+    question: Why do distributed Redis rate limiters use Lua scripts, MULTI/EXEC, or atomic first-key TTL creation instead of separate GET/SET or INCR followed by EXPIRE?
+    answer: Separate GET then SET creates a read-modify-write race under concurrent requests, and although INCR is atomic, running INCR then EXPIRE as two separate commands is not—a crash in between leaves the counter key with no TTL.
+    explanation: Grouping the increment and expiration in a Lua script or MULTI/EXEC transaction (or initializing the key with an atomic TTL on first creation) ensures neither concurrent updates nor stale permanent keys occur.
   - id: retry-after-status
     type: mcq
     question: Which HTTP status code and response header pair best communicates temporary quota exhaustion to an API caller?

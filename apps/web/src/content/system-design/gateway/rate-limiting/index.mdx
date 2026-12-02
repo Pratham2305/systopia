@@ -77,7 +77,7 @@ Switch between the five classic rate-limiting algorithms, tune rate, window limi
 ## Trade-offs and limitations
 
 - **Local vs. distributed state:** Checking counters in gateway memory adds almost zero latency, but traffic splits across *N* gateway instances without coordination unless sticky routing or shared stores (such as Redis Lua scripts) sync state.
-- **Race conditions without atomicity:** A naive `GET` followed by `SET` from concurrent workers loses updates under load; distributed limiters batch read-check-increment into one atomic script or `INCR`+`EXPIRE` sequence.
+- **Race conditions without atomicity:** A naive `GET` followed by `SET` from concurrent workers loses updates under load. While Redis `INCR` itself is atomic, issuing `INCR` followed by `EXPIRE` as two separate commands is not—a crash or disconnect between them leaves a counter key with no TTL. Execute the increment and expiration inside a Lua script or `MULTI`/`EXEC` transaction, or set the TTL atomically when the key is first created (`SET ... NX EX`).
 - **Retry storms:** Rejecting callers with `429` without returning `Retry-After` (or caller-side exponential backoff + jitter) can trigger immediate aggressive retries that amplify edge CPU load.
 
 ## Numbers to remember
