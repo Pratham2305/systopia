@@ -1,38 +1,66 @@
-/**
- * Deterministic 32-bit PRNG (Mulberry32).
- * All Systopia simulations must use a seeded PRNG instead of Math.random().
- */
-export function createRng(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export interface VirtualClock {
-  readonly nowMs: number;
-  advance(deltaMs: number): number;
-  reset(): void;
-}
-
-export function createVirtualClock(initialMs = 0): VirtualClock {
-  let current = initialMs;
-  return {
-    get nowMs() {
-      return current;
-    },
-    advance(deltaMs: number) {
-      if (deltaMs < 0) {
-        throw new RangeError('Virtual clock cannot move backwards');
-      }
-      current += deltaMs;
-      return current;
-    },
-    reset() {
-      current = initialMs;
-    },
-  };
-}
+export {
+  SceneBuilder,
+  StepBuilder,
+  scene,
+  VariantBuilder,
+} from './scene/builder.ts';
+export {
+  type ActivePacket,
+  computeSceneRenderState,
+  resolveSceneVariant,
+  type SceneRenderState,
+} from './scene/reducer.ts';
+export type {
+  Action,
+  EdgeDef,
+  HighlightStyle,
+  NodeDef,
+  NodeStateValue,
+  NodeType,
+  PacketKind,
+  Scene,
+  SceneVariant,
+  Step,
+} from './scene/types.ts';
+export { createVirtualClock, type VirtualClock } from './sim/clock.ts';
+export { EventQueue } from './sim/event-queue.ts';
+export { type MetricBucket, type MetricsSnapshot, MetricsTracker } from './sim/metrics.ts';
+export {
+  CACHE_STRATEGIES,
+  type CacheEntry,
+  type CachePacket,
+  type CacheParams,
+  CacheShareSchema,
+  CacheSim,
+  type CacheSnapshot,
+  type CacheStrategy,
+} from './sim/models/cache.ts';
+export {
+  LB_ALGORITHMS,
+  type LbAlgorithm,
+  type LbPacket,
+  type LoadBalancerParams,
+  LoadBalancerShareSchema,
+  LoadBalancerSim,
+  type LoadBalancerSnapshot,
+  type ServerConfig,
+  type ServerSnapshot,
+} from './sim/models/load-balancer.ts';
+export {
+  RATE_LIMITER_ALGORITHMS,
+  type RateLimitEventTick,
+  type RateLimiterAlgorithm,
+  type RateLimiterParams,
+  RateLimiterShareSchema,
+  RateLimiterSim,
+  type RateLimiterSnapshot,
+} from './sim/models/rate-limiter.ts';
+export {
+  createRng,
+  nextInt,
+  nextRange,
+  type RngFn,
+  sampleExponential,
+} from './sim/rng.ts';
+export { decodeShareState, encodeShareState } from './sim/share.ts';
+export { type RecordedTrace, recordTrace, type TraceFrame } from './trace/types.ts';
