@@ -1,0 +1,85 @@
+---
+id: rate-limiting
+title: Rate Limiting
+district: gateway
+tldr: Bound how many requests a caller can send in a time interval to protect downstream services from spikes, abuse, and resource exhaustion.
+difficulty: 1
+readMinutes: 6
+interviewFrequency: common
+tier: A
+tags: [traffic, resilience, gateway, quotas]
+prerequisites: [load-balancing]
+related: [load-balancing, caching-strategies]
+world:
+  building: tollbooth
+interview:
+  thirtySecond: "Rate limiting enforces a ceiling on how many requests a client, API key, or IP can make over time, returning HTTP 429 Too Many Requests once quota is exhausted. Algorithms like token bucket and sliding window counter balance burst flexibility, memory footprint, and boundary fairness. In distributed gateways, limiters usually coordinate counters in a shared in-memory store like Redis via atomic scripts, choosing between fail-open availability and fail-closed strictness if that store stalls."
+  followUps:
+    - q: "Why does Fixed Window Counter allow up to twice the configured limit across a boundary?"
+      hint: "Because counters reset cleanly at discrete window boundaries: N requests right before a boundary plus N requests right after both pass separate windows within one window duration."
+    - q: "Compare Token Bucket and Leaky Bucket under bursty workloads."
+      hint: "Token bucket allows short bursts up to bucket capacity as long as tokens accrued earlier, whereas leaky bucket meters departures at a smooth constant drain rate and rejects overflow."
+    - q: "What happens if your centralized Redis rate limiter becomes unavailable?"
+      hint: "You decide upfront whether to fail-open (allow traffic so legitimate users are not blocked, risking temporary overload) or fail-closed (reject traffic to shield fragile backends), often backed by per-node local fallback limits."
+whenToUse:
+  - "Protecting APIs and databases from abusive scrapers, credential stuffing, or noisy multi-tenant neighbors."
+  - "Enforcing tiered billing quotas or downstream vendor call ceilings."
+whenNotToUse:
+  - "Internal batch pipelines where backpressure queues or consumer pull rates already regulate work cleanly."
+  - "High-churn unauthenticated edges without reliable client keys, where naive IP throttling harms shared NAT networks."
+tradeoffs:
+  - "Shields downstream capacity at the cost of rejecting excess caller traffic and managing 429 retry behavior."
+  - "High-accuracy distributed counters add network latency and a shared store dependency."
+  - "Per-IP rules are easy to configure but can penalize many legitimate users behind a single corporate or mobile NAT."
+sources:
+  - title: "RFC 6585 — Additional HTTP Status Codes (429 Too Many Requests)"
+    url: "https://www.rfc-editor.org/rfc/rfc6585"
+  - title: "RFC 9110 — HTTP Semantics (Retry-After Header)"
+    url: "https://www.rfc-editor.org/rfc/rfc9110"
+  - title: "Stripe Engineering — Scaling Your API with Rate Limiters"
+    url: "https://stripe.com/blog/rate-limiters"
+status: draft
+---
+import { RateLimiterViz } from '../../../../components/viz/RateLimiterViz.tsx';
+
+## The problem
+
+Without request quotas, a single malfunctioning retry loop, runaway client deployment, or malicious spike can saturate application threads and database connections for every tenant sharing that cluster. You need a lightweight gatekeeper near the ingress edge that rejects excess traffic fast before expensive backend work begins.
+
+## Interactive simulator
+
+Switch between the five classic rate-limiting algorithms, tune rate, window limit, and burst capacity, and trigger **Boundary Burst Test** to watch how Fixed Window Counter behaves compared with Sliding Window Log.
+
+<RateLimiterViz client:visible />
+
+<noscript>
+  <p class="callout-draft p-3 text-sm text-[var(--ink-muted)]">
+    Interactive rate limiter controls require JavaScript; the schematic above shows the initial state snapshot.
+  </p>
+</noscript>
+
+## How it works
+
+1. **Key extraction:** The gateway extracts a quota key from the incoming request—such as API token, authenticated user ID, tenant ID, endpoint route, or client IP.
+2. **Atomic quota evaluation:** Using the chosen algorithm, the limiter checks current usage against the configured budget and increments or refills state atomically.
+3. **Allow or reject:** Within budget, requests forward upstream normally; over budget, the limiter short-circuits immediately with HTTP `429 Too Many Requests` and headers such as `Retry-After` so well-behaved clients back off cleanly.
+
+## Variants and options
+
+| Algorithm | Memory per key | Burst handling | Trade-off |
+|---|---|---|---|
+| **Token Bucket** | O(1) — tokens + timestamp | Allows bursts up to bucket capacity | Two parameters to tune (rate and burst size) |
+| **Leaky Bucket** | O(1) counters or bounded queue | Smooths traffic to a fixed drain rate | Excess burst traffic is delayed or dropped even when downstream has temporary headroom |
+| **Fixed Window Counter** | O(1) — single counter + window index | Permits bursts inside window | Boundary spike can allow ~2× limit across window transitions |
+| **Sliding Window Log** | O(limit) timestamps per key | Enforces exact count in any trailing window | Higher memory usage when per-key limits are large |
+| **Sliding Window Counter** | O(1) — previous + current counter | Smooths boundary transitions well | Approximates previous window's distribution as uniform |
+
+## Trade-offs and limitations
+
+- **Local vs. distributed state:** Checking counters in gateway memory adds almost zero latency, but traffic splits across *N* gateway instances without coordination unless sticky routing or shared stores (such as Redis Lua scripts) sync state.
+- **Race conditions without atomicity:** A naive `GET` followed by `SET` from concurrent workers loses updates under load; distributed limiters batch read-check-increment into one atomic script or `INCR`+`EXPIRE` sequence.
+- **Retry storms:** Rejecting callers with `429` without returning `Retry-After` (or caller-side exponential backoff + jitter) can trigger immediate aggressive retries that amplify edge CPU load.
+
+## Numbers to remember
+
+- **Order of magnitude:** An in-process counter check takes microseconds, whereas a single-hop Redis round-trip inside the same datacenter adds roughly sub-millisecond to ~1–2 ms depending on network load and pipelining.

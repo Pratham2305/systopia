@@ -21,12 +21,12 @@ const { topic, quiz, prerequisites, related } = Astro.props;
 ---
 
 <BaseLayout title={`${topic.title} — Systopia`} description={topic.tldr}>
-  <article class="mx-auto max-w-4xl space-y-8">
+  <article class="mx-auto max-w-4xl min-w-0 space-y-8">
     {/* 1. Header */}
     <TopicHeader topic={topic} />
 
     {/* 2. The problem + 3. Hero Viz + 4. How it works + 5. Variants + 7/8 Prose */}
-    <div class="topic-prose space-y-6">
+    <div class="topic-prose min-w-0 space-y-6">
       <slot />
     </div>
 
@@ -40,7 +40,7 @@ const { topic, quiz, prerequisites, related } = Astro.props;
     <InterviewBox interview={topic.interview} />
 
     {/* 10. Quick check */}
-    <Quiz client:visible topicId={topic.id} items={quiz.items} />
+    <Quiz client:idle topicId={topic.id} items={quiz.items} />
 
     {/* 11. Related & prerequisites */}
     <RelatedTopics prerequisites={prerequisites} related={related} />
@@ -65,7 +65,7 @@ const { topic, quiz, prerequisites, related } = Astro.props;
 
     {/* 13. Footer actions */}
     <TopicFooterActions
-      client:visible
+      client:idle
       topicId={topic.id}
       topicTitle={topic.title}
       lastReviewed={topic.lastReviewed}
@@ -102,11 +102,11 @@ const { topic, quiz, prerequisites, related } = Astro.props;
 
   .topic-prose table {
     width: 100%;
+    max-width: 100%;
     border-collapse: collapse;
     background-color: var(--paper-elevated);
     border: 1px solid var(--border);
     border-radius: 0.5rem;
-    overflow: hidden;
     font-size: 0.9rem;
   }
 
@@ -115,12 +115,25 @@ const { topic, quiz, prerequisites, related } = Astro.props;
     padding: 0.65rem 0.85rem;
     border-bottom: 1px solid var(--border);
     text-align: left;
+    overflow-wrap: anywhere;
   }
 
   .topic-prose th {
     background-color: var(--paper-recessed);
     font-family: var(--font-display);
     font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .topic-prose table {
+      table-layout: fixed;
+      font-size: 0.75rem;
+    }
+
+    .topic-prose th,
+    .topic-prose td {
+      padding: 0.4rem 0.45rem;
+    }
   }
 
   .topic-prose pre {

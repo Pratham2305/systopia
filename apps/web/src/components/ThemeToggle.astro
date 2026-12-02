@@ -5,13 +5,13 @@
 <button
   type="button"
   id="theme-toggle"
-  class="inline-flex h-11 min-w-11 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--paper-elevated)] px-3 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--border-strong)]"
+  class="inline-flex h-11 min-w-[84px] shrink-0 items-center justify-center gap-2 rounded-md border border-[var(--border)] bg-[var(--paper-elevated)] px-3 text-sm font-medium text-[var(--ink)] hover:border-[var(--border-strong)]"
   aria-label="Day — switch to Night blueprint mode"
   aria-pressed="false"
 >
   <svg
     id="theme-icon-sun"
-    class="hidden h-4 w-4 shrink-0"
+    class="theme-sun-icon h-4 w-4 shrink-0"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -32,7 +32,7 @@
   </svg>
   <svg
     id="theme-icon-moon"
-    class="hidden h-4 w-4 shrink-0"
+    class="theme-moon-icon h-4 w-4 shrink-0"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -46,11 +46,24 @@
   <span id="theme-label" class="font-mono-code text-xs">Day</span>
 </button>
 
+<style is:global>
+  .theme-sun-icon {
+    display: none;
+  }
+  .theme-moon-icon {
+    display: block;
+  }
+  [data-theme="dark"] .theme-sun-icon {
+    display: block;
+  }
+  [data-theme="dark"] .theme-moon-icon {
+    display: none;
+  }
+</style>
+
 <script>
   const STORAGE_KEY = 'systopia.v1.settings';
   const btn = document.getElementById('theme-toggle');
-  const sun = document.getElementById('theme-icon-sun');
-  const moon = document.getElementById('theme-icon-moon');
   const label = document.getElementById('theme-label');
 
   function getCurrentTheme(): 'light' | 'dark' {
@@ -58,7 +71,7 @@
   }
 
   function syncUi(theme: 'light' | 'dark') {
-    if (!btn || !sun || !moon || !label) return;
+    if (!btn || !label) return;
     const isDark = theme === 'dark';
     btn.setAttribute('aria-pressed', String(isDark));
     btn.setAttribute(
@@ -67,8 +80,6 @@
         ? 'Night — switch to Day drafting mode'
         : 'Day — switch to Night blueprint mode',
     );
-    sun.classList.toggle('hidden', !isDark);
-    moon.classList.toggle('hidden', isDark);
     label.textContent = isDark ? 'Night' : 'Day';
   }
 

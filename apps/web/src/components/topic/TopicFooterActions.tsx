@@ -37,7 +37,7 @@ export function TopicFooterActions({ topicId, topicTitle, lastReviewed }: TopicF
           type="button"
           onClick={() => void setTopicLearned(topicId, !isLearned)}
           aria-pressed={isLearned}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 font-display text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 font-display text-sm font-semibold ${
             isLearned
               ? 'border-[var(--ok)] bg-[var(--ok-surface)] text-[var(--ok)]'
               : 'border-transparent bg-[var(--blueprint)] text-[var(--blueprint-ink)] hover:opacity-90'
@@ -51,7 +51,7 @@ export function TopicFooterActions({ topicId, topicTitle, lastReviewed }: TopicF
           type="button"
           onClick={() => void toggleTopicBookmarked(topicId)}
           aria-pressed={isBookmarked}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 py-2 font-display text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 py-2 font-display text-sm font-semibold ${
             isBookmarked
               ? 'border-[var(--warn)] bg-[var(--warn-surface)] text-[var(--warn)]'
               : 'border-[var(--border)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--border-strong)]'

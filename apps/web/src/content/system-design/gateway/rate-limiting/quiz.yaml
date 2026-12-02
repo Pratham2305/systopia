@@ -1,0 +1,36 @@
+items:
+  - id: fixed-window-boundary-spike
+    type: mcq
+    question: Which vulnerability can allow roughly double the configured request limit over a short span in a Fixed Window Counter limiter?
+    options:
+      - Memory fragmentation from storing per-request timestamps
+      - Bursts arriving immediately before and immediately after a window boundary reset
+      - Clock skew causing tokens to overflow past bucket capacity
+      - Hash collisions between distinct client keys
+    answerIndex: 1
+    explanation: Fixed window counters reset at discrete interval boundaries, so a burst at the tail of one window followed immediately by a burst at the start of the next window can both pass without exceeding either window's counter individually.
+  - id: leaky-vs-token-burst
+    type: mcq
+    question: Which algorithm explicitly allows short bursts up to a configured capacity while enforcing a steady long-term average rate?
+    options:
+      - Token Bucket
+      - Leaky Bucket with strict zero queue
+      - Random early drop
+      - Round-robin IP rotation
+    answerIndex: 0
+    explanation: Token Bucket accumulates unused capacity up to its burst ceiling, allowing temporary spikes until tokens run out, whereas a strict Leaky Bucket meters output evenly at the drain rate.
+  - id: redis-atomicity-flashcard
+    type: flip
+    question: Why do distributed Redis rate limiters rely on atomic operations or Lua scripts instead of separate GET and SET calls?
+    answer: Separate GET then SET creates a read-modify-write race under concurrent requests, letting multiple workers observe capacity simultaneously and exceed the quota.
+    explanation: Running check-and-increment atomically on Redis serializes concurrent evaluations for the same key cleanly.
+  - id: retry-after-status
+    type: mcq
+    question: Which HTTP status code and response header pair best communicates temporary quota exhaustion to an API caller?
+    options:
+      - 503 Service Unavailable with Connection keep-alive
+      - 403 Forbidden with Cache-Control no-store
+      - 429 Too Many Requests with Retry-After
+      - 400 Bad Request with Content-Length
+    answerIndex: 2
+    explanation: RFC 6585 defines HTTP 429 Too Many Requests specifically for rate limiting, and RFC 9110 defines Retry-After to hint how long a client should wait before retrying.

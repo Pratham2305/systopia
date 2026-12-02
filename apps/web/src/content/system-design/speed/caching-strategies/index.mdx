@@ -6,10 +6,10 @@ tldr: Keep copies of expensive or frequent reads in fast memory, choosing how re
 difficulty: 1
 readMinutes: 7
 interviewFrequency: common
-tier: C
+tier: A
 tags: [caching, latency, consistency, storage]
 prerequisites: []
-related: [load-balancing, cap-theorem]
+related: [load-balancing, cap-theorem, rate-limiting]
 world:
   building: cache-shed
 interview:
@@ -38,34 +38,30 @@ sources:
     url: "https://www.rfc-editor.org/rfc/rfc9111"
 status: draft
 ---
+import { CacheAsideSceneViz } from '../../../../components/viz/CacheAsideSceneViz.tsx';
+import { CacheSimViz } from '../../../../components/viz/CacheSimViz.tsx';
 
 ## The problem
 
 Reading a row from disk-backed storage, joining several tables, or computing a personalized response can take tens of milliseconds and saturate database CPU under heavy load. Often the same popular items—user profiles, product details, session tokens—are read thousands of times per second while changing far less frequently.
 
-## Interactive schematic
+## Interactive flow: cache-aside scenarios
 
-<figure class="surface-card p-4">
-  <svg viewBox="0 0 640 210" class="block h-auto w-full" role="img" aria-label="Static schematic of cache-aside lookup showing app checking cache before falling back to database">
-    <line x1="125" y1="105" x2="230" y2="105" stroke="var(--border-strong)" stroke-width="2" />
-    <line x1="340" y1="90" x2="455" y2="55" stroke="var(--district-speed)" stroke-width="2" />
-    <line x1="340" y1="120" x2="455" y2="155" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="5 5" />
-    <rect x="25" y="75" width="100" height="60" rx="8" fill="var(--paper)" stroke="var(--border-strong)" stroke-width="2" />
-    <text x="75" y="109" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Client</text>
-    <rect x="230" y="68" width="110" height="74" rx="8" fill="var(--paper)" stroke="var(--blueprint)" stroke-width="2" />
-    <text x="285" y="102" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">App Server</text>
-    <text x="285" y="120" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5">1. Check cache</text>
-    <rect x="455" y="25" width="150" height="58" rx="8" fill="var(--paper)" stroke="var(--district-speed)" stroke-width="2.5" />
-    <text x="530" y="50" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">In-Memory Cache</text>
-    <text x="530" y="68" text-anchor="middle" fill="var(--ok)" font-size="11">Hit: fast return</text>
-    <rect x="455" y="127" width="150" height="58" rx="8" fill="var(--paper)" stroke="var(--district-data)" stroke-width="2" />
-    <text x="530" y="152" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Database</text>
-    <text x="530" y="170" text-anchor="middle" fill="var(--ink-muted)" font-size="11">2. Fallback on miss</text>
-  </svg>
-  <figcaption class="mt-2 font-mono-code text-xs text-[var(--ink-muted)]">
-    In cache-aside, the application coordinates lookups and populates the cache only when a key misses.
-  </figcaption>
-</figure>
+Step through how an application coordinates cache hits, cold misses with backfill, and cache invalidation on writes.
+
+<CacheAsideSceneViz client:visible />
+
+## Live strategy simulator
+
+Compare all five caching strategies under skewed vs. uniform access patterns, inject a cold-start cache flush, or slow down the database to inspect hit ratio and tail latency.
+
+<CacheSimViz client:visible />
+
+<noscript>
+  <p class="callout-draft p-3 text-sm text-[var(--ink-muted)]">
+    Interactive playback and live strategy switching require JavaScript; both schematics above show default snapshots.
+  </p>
+</noscript>
 
 ## How it works
 

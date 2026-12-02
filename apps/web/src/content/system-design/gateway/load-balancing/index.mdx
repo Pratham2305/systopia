@@ -6,10 +6,10 @@ tldr: Spread incoming requests across multiple backend servers so no single mach
 difficulty: 1
 readMinutes: 6
 interviewFrequency: common
-tier: C
+tier: A
 tags: [traffic, availability, scalability, networking]
 prerequisites: []
-related: [caching-strategies, cap-theorem]
+related: [caching-strategies, cap-theorem, rate-limiting]
 world:
   building: roundabout
 interview:
@@ -38,35 +38,23 @@ sources:
     url: "https://dataintensive.net/"
 status: draft
 ---
+import { LoadBalancerViz } from '../../../../components/viz/LoadBalancerViz.tsx';
 
 ## The problem
 
 Suppose your application runs on a single server that handles 500 requests per second comfortably. As traffic grows to 1,500 requests per second—or when that one machine crashes or needs a kernel reboot—requests queue up, latency spikes, and users see errors. Adding more backend servers only helps if clients know which healthy machine to contact without hardcoding IP addresses.
 
-## Interactive schematic
+## Interactive simulator
 
-<figure class="surface-card p-4">
-  <svg viewBox="0 0 640 210" class="block h-auto w-full" role="img" aria-label="Static schematic of a client sending traffic through a load balancer to three backend servers">
-    <line x1="125" y1="105" x2="245" y2="105" stroke="var(--border-strong)" stroke-width="2" />
-    <line x1="365" y1="105" x2="470" y2="45" stroke="var(--district-harbor)" stroke-width="2" />
-    <line x1="365" y1="105" x2="470" y2="105" stroke="var(--fail)" stroke-width="2" stroke-dasharray="5 5" />
-    <line x1="365" y1="105" x2="470" y2="165" stroke="var(--district-harbor)" stroke-width="2" />
-    <rect x="25" y="75" width="100" height="60" rx="8" fill="var(--paper)" stroke="var(--border-strong)" stroke-width="2" />
-    <text x="75" y="109" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Clients</text>
-    <rect x="245" y="65" width="120" height="80" rx="8" fill="var(--paper)" stroke="var(--district-harbor)" stroke-width="2.5" />
-    <text x="305" y="102" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Load Balancer</text>
-    <text x="305" y="120" text-anchor="middle" fill="var(--ink-muted)" font-size="11">Health checks</text>
-    <rect x="470" y="23" width="140" height="44" rx="8" fill="var(--paper)" stroke="var(--ok)" stroke-width="2" />
-    <text x="540" y="50" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Server A (Healthy)</text>
-    <rect x="470" y="83" width="140" height="44" rx="8" fill="var(--fail-surface)" stroke="var(--fail)" stroke-width="2" />
-    <text x="540" y="110" text-anchor="middle" fill="var(--fail)" font-size="12" font-weight="700">Server B (Skipped)</text>
-    <rect x="470" y="143" width="140" height="44" rx="8" fill="var(--paper)" stroke="var(--ok)" stroke-width="2" />
-    <text x="540" y="170" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Server C (Healthy)</text>
-  </svg>
-  <figcaption class="mt-2 font-mono-code text-xs text-[var(--ink-muted)]">
-    A load balancer shields clients from backend churn and drains unhealthy servers automatically.
-  </figcaption>
-</figure>
+Experiment with routing policies, kill or slow down individual servers, toggle health checks, and inject traffic spikes to observe live tail latency (`p95`/`p99`) and error rates.
+
+<LoadBalancerViz client:visible />
+
+<noscript>
+  <p class="callout-draft p-3 text-sm text-[var(--ink-muted)]">
+    Interactive playback controls require JavaScript; the schematic above shows the initial snapshot.
+  </p>
+</noscript>
 
 ## How it works
 
