@@ -8,6 +8,9 @@ export default defineConfig({
   output: 'static',
   site: process.env.SITE_URL ?? 'https://systopia.pages.dev',
   integrations: [react(), mdx(), sitemap()],
+  build: {
+    inlineStylesheets: 'always',
+  },
   security: {
     csp: {
       directives: [

@@ -35,7 +35,36 @@ const navLinks = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script is:inline src="/theme-init.js"></script>
+    <script is:inline>
+      (() => {
+        const STORAGE_KEY = 'systopia.v1.settings';
+        let preferred = 'system';
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (
+              parsed &&
+              (parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'system')
+            ) {
+              preferred = parsed.theme;
+            }
+          }
+        } catch {
+          // Storage unavailable (private mode or blocked); fall back to OS preference.
+        }
+
+        const resolved =
+          preferred === 'system'
+            ? window.matchMedia?.('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : preferred;
+
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.style.colorScheme = resolved;
+      })();
+    </script>
   </head>
   <body class="flex min-h-dvh flex-col">
     <a href="#main-content" class="skip-link">Skip to content</a>
@@ -83,7 +112,7 @@ const navLinks = [
         </nav>
 
         <div class="order-2 flex shrink-0 items-center gap-2 sm:order-3">
-          <CommandPalette client:load />
+          <CommandPalette client:idle />
           <ThemeToggle />
         </div>
       </div>
