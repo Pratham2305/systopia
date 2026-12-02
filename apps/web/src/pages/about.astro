@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="About — Systopia"
+  description="About Systopia: open-source, deterministic, static-first interview revision for System Design and Algorithms."
+>
+  <article class="surface-card max-w-3xl space-y-5 p-6 sm:p-8">
+    <h1 class="font-display text-3xl font-bold text-[var(--ink)]">About Systopia</h1>
+    <p class="text-[var(--ink-muted)]">
+      Systopia is a free, open-source revision hub for System Design and Algorithms. Instead of
+      long chapters, every topic focuses on what happens to a request, what fails when things break,
+      and what trade-offs you accept.
+    </p>
+    <h2 class="font-display text-xl font-bold text-[var(--ink)]">Core commitments</h2>
+    <ul class="list-disc space-y-2 pl-5 text-[var(--ink-muted)]">
+      <li>Zero runtime AI or external APIs — every simulation is deterministic, seeded code.</li>
+      <li>Static-first architecture — progress lives locally in your browser.</li>
+      <li>Accessible by design — keyboard navigation, reduced-motion support, and a full list view.</li>
+    </ul>
+    <h2 class="font-display text-xl font-bold text-[var(--ink)]">Licensing</h2>
+    <p class="text-[var(--ink-muted)]">
+      Source code is licensed under the <strong class="text-[var(--ink)]">MIT License</strong>.
+      Original educational content, quizzes, and declarative scene definitions are licensed under{' '}
+      <strong class="text-[var(--ink)]">CC BY-SA 4.0</strong>.
+    </p>
+  </article>
+</BaseLayout>

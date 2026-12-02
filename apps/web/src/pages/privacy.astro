@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy — Systopia"
+  description="Systopia stores all learning progress locally in your browser with zero tracking cookies."
+>
+  <article class="surface-card max-w-2xl space-y-4 p-6 sm:p-8">
+    <h1 class="font-display text-3xl font-bold text-[var(--ink)]">Privacy</h1>
+    <p class="text-[var(--ink-muted)]">
+      Systopia is a 100% static website with no user accounts, no backend database, and no
+      advertising or tracking cookies.
+    </p>
+    <p class="text-[var(--ink-muted)]">
+      Your theme preference, map position, topic progress, and spaced-repetition flashcard history
+      are stored locally in your browser (<code class="font-mono-code text-xs">localStorage</code>{' '}
+      and <code class="font-mono-code text-xs">IndexedDB</code>) and never leave your device.
+    </p>
+  </article>
+</BaseLayout>

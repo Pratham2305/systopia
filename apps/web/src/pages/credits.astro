@@ -1,0 +1,52 @@
+---
+import creditsData from '../../../../credits.json';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Credits — Systopia"
+  description="Third-party open-source fonts, icons, and assets used by Systopia."
+>
+  <article class="space-y-6">
+    <div>
+      <h1 class="font-display text-3xl font-bold text-[var(--ink)]">Credits &amp; Attributions</h1>
+      <p class="mt-2 max-w-prose text-[var(--ink-muted)]">
+        Every third-party font, icon set, and asset in Systopia is free, permissively licensed, and
+        tracked in <code class="font-mono-code text-xs">credits.json</code>.
+      </p>
+    </div>
+
+    <div class="surface-card overflow-x-auto">
+      <table class="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-[var(--border)] bg-[var(--paper-recessed)] font-display text-[var(--ink)]">
+            <th class="px-4 py-3">Asset</th>
+            <th class="px-4 py-3">Category</th>
+            <th class="px-4 py-3">Author</th>
+            <th class="px-4 py-3">License</th>
+            <th class="px-4 py-3">Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            creditsData.assets.map((asset) => (
+              <tr class="border-b border-[var(--border)] last:border-b-0">
+                <td class="px-4 py-3 font-medium text-[var(--ink)]">{asset.name}</td>
+                <td class="px-4 py-3 font-mono-code text-xs text-[var(--ink-muted)]">
+                  {asset.category}
+                </td>
+                <td class="px-4 py-3 text-[var(--ink-muted)]">{asset.author}</td>
+                <td class="px-4 py-3 font-mono-code text-xs text-[var(--ink)]">{asset.license}</td>
+                <td class="px-4 py-3">
+                  <a href={asset.sourceUrl} rel="noopener noreferrer" target="_blank">
+                    Source
+                  </a>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</BaseLayout>

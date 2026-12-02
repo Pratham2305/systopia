@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found — Systopia">
+  <article class="surface-card max-w-xl space-y-4 p-6 sm:p-8">
+    <p class="font-mono-code text-xs text-[var(--fail)]">HTTP 404</p>
+    <h1 class="font-display text-3xl font-bold text-[var(--ink)]">Building not found</h1>
+    <p class="text-[var(--ink-muted)]">
+      That route does not exist on the map yet. Head back to the landing page or topic index.
+    </p>
+    <a
+      href="/"
+      class="inline-flex min-h-11 items-center rounded-md bg-[var(--blueprint)] px-4 py-2 font-display text-sm font-semibold text-[var(--blueprint-ink)] no-underline"
+    >
+      Return home
+    </a>
+  </article>
+</BaseLayout>

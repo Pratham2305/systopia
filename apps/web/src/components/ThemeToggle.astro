@@ -1,0 +1,103 @@
+---
+// Accessible Light / Dark ("blueprint at night") theme toggle with zero-CLS fixed footprint.
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="inline-flex h-11 min-w-11 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--paper-elevated)] px-3 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--border-strong)]"
+  aria-label="Day — switch to Night blueprint mode"
+  aria-pressed="false"
+>
+  <svg
+    id="theme-icon-sun"
+    class="hidden h-4 w-4 shrink-0"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+  <svg
+    id="theme-icon-moon"
+    class="hidden h-4 w-4 shrink-0"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+  <span id="theme-label" class="font-mono-code text-xs">Day</span>
+</button>
+
+<script>
+  const STORAGE_KEY = 'systopia.v1.settings';
+  const btn = document.getElementById('theme-toggle');
+  const sun = document.getElementById('theme-icon-sun');
+  const moon = document.getElementById('theme-icon-moon');
+  const label = document.getElementById('theme-label');
+
+  function getCurrentTheme(): 'light' | 'dark' {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function syncUi(theme: 'light' | 'dark') {
+    if (!btn || !sun || !moon || !label) return;
+    const isDark = theme === 'dark';
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.setAttribute(
+      'aria-label',
+      isDark
+        ? 'Night — switch to Day drafting mode'
+        : 'Day — switch to Night blueprint mode',
+    );
+    sun.classList.toggle('hidden', !isDark);
+    moon.classList.toggle('hidden', isDark);
+    label.textContent = isDark ? 'Night' : 'Day';
+  }
+
+  function persistTheme(theme: 'light' | 'dark') {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const existing = raw ? JSON.parse(raw) : {};
+      const next = {
+        reducedMotion: 'system',
+        lite: 'auto',
+        sound: false,
+        fogOfWar: false,
+        showStreak: true,
+        ...existing,
+        theme,
+      };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Storage blocked; theme still applies for current session.
+    }
+  }
+
+  syncUi(getCurrentTheme());
+
+  btn?.addEventListener('click', () => {
+    const next: 'light' | 'dark' = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    document.documentElement.style.colorScheme = next;
+    persistTheme(next);
+    syncUi(next);
+  });
+</script>

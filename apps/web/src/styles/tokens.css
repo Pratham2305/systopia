@@ -1,0 +1,76 @@
+:root {
+  /* Light mode: drafting table / engineer's field notebook */
+  --paper: #e8edf2;
+  --paper-elevated: #f5f8fb;
+  --paper-recessed: #dce4ec;
+  --ink: #0f1b26;
+  --ink-muted: #415568;
+  --blueprint: #123a5c;
+  --blueprint-ink: #ffffff;
+  --accent-link: #124878;
+  --border: #b8c7d6;
+  --border-strong: #7e97af;
+  --grid-line: rgba(18, 58, 92, 0.08);
+  --focus-ring: #124878;
+
+  /* Semantic tokens (WCAG AA >= 4.5:1 on both paper-elevated and tinted surfaces) */
+  --ok: #0e6945;
+  --ok-surface: rgba(14, 105, 69, 0.09);
+  --warn: #7d5200;
+  --warn-surface: rgba(224, 161, 0, 0.12);
+  --fail: #a62121;
+  --fail-surface: rgba(214, 69, 69, 0.1);
+  --info: #165599;
+  --info-surface: rgba(47, 127, 209, 0.1);
+
+  /* District accents (Section 4.3) */
+  --district-foundations: #f2a33a;
+  --district-harbor: #1fa3a3;
+  --district-data: #8b5cf6;
+  --district-speed: #6bbf59;
+  --district-messaging: #e4572e;
+  --district-consensus: #c9a227;
+  --district-resilience: #4a6fa5;
+  --district-microservices: #d1558b;
+  --district-observatory: #3fb7e6;
+  --district-security: #b03a48;
+  --district-cloud: #5c7cfa;
+  --district-future: #9d4edd;
+  --district-algorithms: #2ec4b6;
+  --district-chaos: #ff6b35;
+  --district-colosseum: #c9a227;
+  --district-library: #123a5c;
+
+  /* Typography */
+  --font-display: "Bricolage Grotesque Variable", system-ui, -apple-system, sans-serif;
+  --font-body: "Source Serif 4 Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+}
+
+[data-theme="dark"] {
+  /* Dark mode: blueprint at night */
+  --paper: #0b1620;
+  --paper-elevated: #112233;
+  --paper-recessed: #081018;
+  --ink: #e8eff6;
+  --ink-muted: #9cb4ca;
+  --blueprint: #25649a;
+  --blueprint-ink: #ffffff;
+  --accent-link: #66b3f2;
+  --border: #233c54;
+  --border-strong: #3d6285;
+  --grid-line: rgba(63, 183, 230, 0.08);
+  --focus-ring: #66b3f2;
+
+  --ok: #38c98d;
+  --ok-surface: rgba(56, 201, 141, 0.14);
+  --warn: #f0b429;
+  --warn-surface: rgba(240, 180, 41, 0.14);
+  --fail: #f26b6b;
+  --fail-surface: rgba(242, 107, 107, 0.14);
+  --info: #5aa8f5;
+  --info-surface: rgba(90, 168, 245, 0.14);
+
+  --district-library: #5aa8f5;
+}

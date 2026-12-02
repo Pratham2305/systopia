@@ -1,0 +1,163 @@
+---
+import { RequestFlowDemo } from '../components/landing/RequestFlowDemo';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const districts = [
+  {
+    name: 'Foundations Village',
+    accent: '--district-foundations',
+    metaphor: 'Starter town & estimation square',
+  },
+  {
+    name: 'Gateway Harbor',
+    accent: '--district-harbor',
+    metaphor: 'Roundabouts, gates & toll booths',
+  },
+  {
+    name: 'Data Mountains',
+    accent: '--district-data',
+    metaphor: 'Vaults, winged libraries & catalogs',
+  },
+  {
+    name: 'Speed Meadow',
+    accent: '--district-speed',
+    metaphor: 'Doorstep sheds & overflowing bins',
+  },
+  {
+    name: 'Messaging Bay',
+    accent: '--district-messaging',
+    metaphor: 'Post offices, belts & radio towers',
+  },
+  {
+    name: 'Consensus Desert',
+    accent: '--district-consensus',
+    metaphor: 'Council halls & round-table plazas',
+  },
+  {
+    name: 'Resilience Fortress',
+    accent: '--district-resilience',
+    metaphor: 'Substations, valves & twin bunkers',
+  },
+  {
+    name: 'Microservices Metropolis',
+    accent: '--district-microservices',
+    metaphor: 'City blocks & multi-vault relays',
+  },
+  {
+    name: 'Observatory Hill',
+    accent: '--district-observatory',
+    metaphor: 'Telescopes & tracing domes',
+  },
+  {
+    name: 'Security Keep',
+    accent: '--district-security',
+    metaphor: 'Gate guards, keycards & vaults',
+  },
+  { name: 'Cloud Cove', accent: '--district-cloud', metaphor: 'Container yards & harbor cranes' },
+  { name: 'Future Peak', accent: '--district-future', metaphor: 'Hilltop AI systems lab' },
+  {
+    name: 'Algorithm Archipelago',
+    accent: '--district-algorithms',
+    metaphor: 'Islands for sorting, graphs & DP',
+  },
+  { name: 'Colosseum', accent: '--district-colosseum', metaphor: 'Design X case study arena' },
+  {
+    name: 'Chaos Canyon',
+    accent: '--district-chaos',
+    metaphor: 'Incident & failure-injection lab',
+  },
+  {
+    name: 'Library of Revision',
+    accent: '--district-library',
+    metaphor: 'Cheat sheets, sprint & flashcards',
+  },
+];
+---
+
+<BaseLayout
+  title="Systopia — Walkable System Design & Algorithms"
+  description="A walkable open-world revision hub for System Design and Algorithms. Deterministic interactive simulations, trade-offs, and interview prep."
+>
+  <section class="grid items-start gap-8 lg:grid-cols-12">
+    <div class="space-y-5 lg:col-span-5">
+      <p class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--paper-elevated)] px-3 py-1 font-mono-code text-xs text-[var(--ink-muted)]">
+        <span class="inline-block h-2 w-2 rounded-full bg-[var(--ok)]" aria-hidden="true"></span>
+        <span>Open source · Static-first · Zero runtime AI</span>
+      </p>
+
+      <h1 class="font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+        System design and algorithms live in buildings you can enter.
+      </h1>
+
+      <p class="max-w-prose text-base text-[var(--ink-muted)] sm:text-lg">
+        Systopia is a deterministic, fast-revision learning hub. Walk a 2D overworld or browse the
+        field-notebook index to inspect live request flows, inject failures on purpose, and sharpen
+        your trade-off intuition.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href="/world"
+          class="inline-flex min-h-11 items-center justify-center rounded-md bg-[var(--blueprint)] px-5 py-2.5 font-display text-sm font-bold text-[var(--blueprint-ink)] no-underline transition-opacity hover:opacity-90"
+        >
+          Enter the world
+        </a>
+        <a
+          href="/learn"
+          class="inline-flex min-h-11 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-5 py-2.5 font-display text-sm font-semibold text-[var(--ink)] no-underline transition-colors hover:bg-[var(--paper-recessed)]"
+        >
+          Browse topic index
+        </a>
+      </div>
+
+      <div class="callout-draft p-4 text-sm text-[var(--ink-muted)]">
+        <p class="m-0 font-display font-semibold text-[var(--ink)]">
+          Phase 0 foundation active
+        </p>
+        <p class="mt-1 mb-0">
+          This build establishes the monorepo, drafting-table design tokens, deterministic simulation
+          core, and static deployment pipeline. Topic content and the Phaser overworld follow in
+          Phases 1–3.
+        </p>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7">
+      <RequestFlowDemo client:load />
+    </div>
+  </section>
+
+  <section aria-labelledby="districts-heading" class="mt-14">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 id="districts-heading" class="font-display text-2xl font-bold text-[var(--ink)]">
+          16 Districts on the Map
+        </h2>
+        <p class="mt-1 mb-0 text-sm text-[var(--ink-muted)]">
+          Every topic sits in a themed district with a physical metaphor and an accessible list view.
+        </p>
+      </div>
+      <span class="font-pixel text-xs text-[var(--ink-muted)]">WORLD LAYOUT</span>
+    </div>
+
+    <ul class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        districts.map((d) => (
+          <li class="surface-card flex flex-col justify-between p-4">
+            <div class="flex items-start gap-2.5">
+              <span
+                aria-hidden="true"
+                class="mt-1 h-3 w-3 shrink-0 rounded-xs"
+                style={`background-color: var(${d.accent});`}
+              />
+              <div>
+                <h3 class="font-display text-base font-bold text-[var(--ink)]">{d.name}</h3>
+                <p class="mt-1 mb-0 text-sm text-[var(--ink-muted)]">{d.metaphor}</p>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

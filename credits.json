@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "name": "Bricolage Grotesque (Variable Font)",
+      "category": "font",
+      "author": "Mathieu Triay & Google Fonts Contributors (via Fontsource)",
+      "sourceUrl": "https://fontsource.org/fonts/bricolage-grotesque",
+      "license": "OFL-1.1",
+      "notes": "Self-hosted display and heading typography."
+    },
+    {
+      "name": "Source Serif 4 (Variable Font)",
+      "category": "font",
+      "author": "Frank Grießhammer / Adobe (via Fontsource)",
+      "sourceUrl": "https://fontsource.org/fonts/source-serif-4",
+      "license": "OFL-1.1",
+      "notes": "Self-hosted editorial body typography."
+    },
+    {
+      "name": "JetBrains Mono (Variable Font)",
+      "category": "font",
+      "author": "JetBrains s.r.o. (via Fontsource)",
+      "sourceUrl": "https://fontsource.org/fonts/jetbrains-mono",
+      "license": "OFL-1.1",
+      "notes": "Self-hosted monospace font for code, metrics, and technical labels."
+    },
+    {
+      "name": "Silkscreen",
+      "category": "font",
+      "author": "Jason Kottke (via Fontsource)",
+      "sourceUrl": "https://fontsource.org/fonts/silkscreen",
+      "license": "OFL-1.1",
+      "notes": "Self-hosted pixel font for world map labels."
+    },
+    {
+      "name": "Lucide Icons",
+      "category": "icons",
+      "author": "Lucide Contributors",
+      "sourceUrl": "https://lucide.dev/",
+      "license": "ISC",
+      "notes": "UI iconography."
+    }
+  ]
+}
