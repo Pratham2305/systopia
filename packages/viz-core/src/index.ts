@@ -9,6 +9,7 @@ export {
   computeSceneRenderState,
   resolveSceneVariant,
   type SceneRenderState,
+  SceneShareSchema,
 } from './scene/reducer.ts';
 export type {
   Action,

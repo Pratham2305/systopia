@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type {
   EdgeDef,
   HighlightStyle,
@@ -143,3 +144,9 @@ export function computeSceneRenderState(
     activePackets,
   };
 }
+
+export const SceneShareSchema = z.object({
+  sceneId: z.string().optional(),
+  variant: z.string().optional(),
+  step: z.number().int().min(0).max(100).default(0),
+});
