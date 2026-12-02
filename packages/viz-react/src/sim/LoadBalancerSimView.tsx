@@ -19,6 +19,7 @@ import {
 } from '@systopia/viz-core';
 import { Flame, Skull, Zap } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useHydrated } from '../hooks/useHydrated.ts';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.ts';
 import { useVirtualRaf } from '../hooks/useVirtualRaf.ts';
 import { persistAndCopyShareState } from '../utils/shareUrl.ts';
@@ -61,6 +62,7 @@ const SERVER_Y: Record<string, number> = {
 };
 
 export function LoadBalancerSimView() {
+  const hydrated = useHydrated();
   const reducedMotion = usePrefersReducedMotion();
   const algoSelectId = useId();
   const rpsSliderId = useId();
@@ -180,9 +182,10 @@ export function LoadBalancerSimView() {
           </label>
           <select
             id={algoSelectId}
+            disabled={!hydrated}
             value={params.algorithm}
             onChange={(e) => update({ algorithm: e.target.value as LbAlgorithm })}
-            className="min-h-11 w-full rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-3 py-2 font-display text-sm font-medium text-[var(--ink)]"
+            className="min-h-11 w-full rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-3 py-2 font-display text-sm font-medium text-[var(--ink)] disabled:cursor-wait disabled:opacity-60"
           >
             {LB_ALGORITHMS.map((alg) => (
               <option key={alg} value={alg}>
@@ -204,11 +207,12 @@ export function LoadBalancerSimView() {
           <input
             id={rpsSliderId}
             type="range"
+            disabled={!hydrated}
             min={2}
             max={60}
             value={params.rps}
             onChange={(e) => update({ rps: Number(e.target.value) })}
-            className="min-h-11 w-full accent-[var(--blueprint)]"
+            className="min-h-11 w-full accent-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           />
         </div>
 
@@ -216,9 +220,10 @@ export function LoadBalancerSimView() {
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1">
           <button
             type="button"
+            disabled={!hydrated}
             aria-pressed={params.healthChecks}
             onClick={() => update({ healthChecks: !params.healthChecks })}
-            className={`min-h-11 flex-1 rounded-md border px-3 py-2 font-display text-xs font-semibold ${
+            className={`min-h-11 flex-1 rounded-md border px-3 py-2 font-display text-xs font-semibold disabled:cursor-wait disabled:opacity-60 ${
               params.healthChecks
                 ? 'border-[var(--ok)] bg-[var(--ok-surface)] text-[var(--ok)]'
                 : 'border-[var(--fail)] bg-[var(--fail-surface)] text-[var(--fail)]'
@@ -229,9 +234,10 @@ export function LoadBalancerSimView() {
 
           <button
             type="button"
+            disabled={!hydrated}
             aria-pressed={params.stickySessions}
             onClick={() => update({ stickySessions: !params.stickySessions })}
-            className={`min-h-11 flex-1 rounded-md border px-3 py-2 font-display text-xs font-semibold ${
+            className={`min-h-11 flex-1 rounded-md border px-3 py-2 font-display text-xs font-semibold disabled:cursor-wait disabled:opacity-60 ${
               params.stickySessions
                 ? 'border-[var(--blueprint)] bg-[var(--info-surface)] text-[var(--info)]'
                 : 'border-[var(--border-strong)] bg-[var(--paper-elevated)] text-[var(--ink)]'
@@ -242,11 +248,12 @@ export function LoadBalancerSimView() {
 
           <button
             type="button"
+            disabled={!hydrated}
             onClick={() => {
               simRef.current?.triggerSpike(18);
               if (simRef.current) setSnapshot(simRef.current.snapshot());
             }}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--warn)] bg-[var(--warn-surface)] px-3 py-2 font-display text-xs font-bold text-[var(--warn)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--warn)] bg-[var(--warn-surface)] px-3 py-2 font-display text-xs font-bold text-[var(--warn)] disabled:cursor-wait disabled:opacity-60"
           >
             <Zap className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Traffic Spike</span>
@@ -281,24 +288,26 @@ export function LoadBalancerSimView() {
             <div className="flex gap-1.5">
               <button
                 type="button"
+                disabled={!hydrated}
                 aria-label={`${srv.alive ? 'Kill' : 'Restore'} ${srv.label}`}
                 onClick={() => {
                   simRef.current?.toggleServerAlive(srv.id);
                   if (simRef.current) setSnapshot(simRef.current.snapshot());
                 }}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--paper)] px-2 py-1 font-mono-code text-xs font-semibold text-[var(--ink)] hover:border-[var(--fail)]"
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--paper)] px-2 py-1 font-mono-code text-xs font-semibold text-[var(--ink)] hover:border-[var(--fail)] disabled:cursor-wait disabled:opacity-60"
               >
                 <Skull className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{srv.alive ? 'Kill' : 'Restore'}</span>
               </button>
               <button
                 type="button"
+                disabled={!hydrated}
                 aria-label={`${srv.slow ? 'Normalize' : 'Slow down'} ${srv.label}`}
                 onClick={() => {
                   simRef.current?.toggleServerSlow(srv.id);
                   if (simRef.current) setSnapshot(simRef.current.snapshot());
                 }}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--paper)] px-2 py-1 font-mono-code text-xs font-semibold text-[var(--ink)] hover:border-[var(--warn)]"
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--paper)] px-2 py-1 font-mono-code text-xs font-semibold text-[var(--ink)] hover:border-[var(--warn)] disabled:cursor-wait disabled:opacity-60"
               >
                 <Flame className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{srv.slow ? 'Fast' : 'Slow'}</span>
@@ -374,6 +383,7 @@ export function LoadBalancerSimView() {
       title="Load Balancer Live Traffic Simulator"
       subtitle={`Seed ${params.seed} · Virtual clock: ${Math.round(snapshot.nowMs)} ms · ${ALGO_LABELS[params.algorithm]}`}
       tierLabel="Live Simulator (Tier A)"
+      hydrated={hydrated}
       running={running}
       onToggleRunning={() => setRunning((r) => !r)}
       onStepForward={handleStep}

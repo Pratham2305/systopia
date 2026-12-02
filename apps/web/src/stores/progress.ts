@@ -27,6 +27,16 @@ export const $storageFallback = atom<boolean>(false);
 let idbStore: ReturnType<typeof createStore> | null = null;
 let channel: BroadcastChannel | null = null;
 let initPromise: Promise<void> | null = null;
+let writeQueue: Promise<void> = Promise.resolve();
+
+function enqueueMutation<T>(fn: () => Promise<T>): Promise<T> {
+  const result = writeQueue.then(fn, fn);
+  writeQueue = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
+}
 
 function getStore() {
   if (typeof window === 'undefined' || typeof indexedDB === 'undefined') {
@@ -110,21 +120,23 @@ export function getTopicProgress(topicId: string): TopicProgress {
 }
 
 export async function markTopicVisited(topicId: string, now = Date.now()): Promise<TopicProgress> {
-  await initProgressStore();
-  const current = getTopicProgress(topicId);
-  if (current.state !== 'unseen') {
-    return current;
-  }
-  const updated: TopicProgress = {
-    ...current,
-    id: topicId,
-    state: 'visited',
-    firstSeenAt: current.firstSeenAt ?? now,
-  };
-  const next = { ...$progressMap.get(), [topicId]: updated };
-  $progressMap.set(next);
-  await persistMap(next);
-  return updated;
+  return enqueueMutation(async () => {
+    await initProgressStore();
+    const current = getTopicProgress(topicId);
+    if (current.state !== 'unseen') {
+      return current;
+    }
+    const updated: TopicProgress = {
+      ...current,
+      id: topicId,
+      state: 'visited',
+      firstSeenAt: current.firstSeenAt ?? now,
+    };
+    const next = { ...$progressMap.get(), [topicId]: updated };
+    $progressMap.set(next);
+    await persistMap(next);
+    return updated;
+  });
 }
 
 export async function setTopicLearned(
@@ -132,34 +144,38 @@ export async function setTopicLearned(
   learned: boolean,
   now = Date.now(),
 ): Promise<TopicProgress> {
-  await initProgressStore();
-  const current = getTopicProgress(topicId);
-  const updated: TopicProgress = {
-    ...current,
-    id: topicId,
-    state: learned ? 'learned' : 'visited',
-    firstSeenAt: current.firstSeenAt ?? now,
-    learnedAt: learned ? (current.learnedAt ?? now) : undefined,
-  };
-  const next = { ...$progressMap.get(), [topicId]: updated };
-  $progressMap.set(next);
-  await persistMap(next);
-  return updated;
+  return enqueueMutation(async () => {
+    await initProgressStore();
+    const current = getTopicProgress(topicId);
+    const updated: TopicProgress = {
+      ...current,
+      id: topicId,
+      state: learned ? 'learned' : 'visited',
+      firstSeenAt: current.firstSeenAt ?? now,
+      learnedAt: learned ? (current.learnedAt ?? now) : undefined,
+    };
+    const next = { ...$progressMap.get(), [topicId]: updated };
+    $progressMap.set(next);
+    await persistMap(next);
+    return updated;
+  });
 }
 
 export async function toggleTopicBookmarked(topicId: string): Promise<TopicProgress> {
-  await initProgressStore();
-  const current = getTopicProgress(topicId);
-  const updated: TopicProgress = {
-    ...current,
-    id: topicId,
-    state: current.state === 'unseen' ? 'visited' : current.state,
-    bookmarked: !current.bookmarked,
-  };
-  const next = { ...$progressMap.get(), [topicId]: updated };
-  $progressMap.set(next);
-  await persistMap(next);
-  return updated;
+  return enqueueMutation(async () => {
+    await initProgressStore();
+    const current = getTopicProgress(topicId);
+    const updated: TopicProgress = {
+      ...current,
+      id: topicId,
+      state: current.state === 'unseen' ? 'visited' : current.state,
+      bookmarked: !current.bookmarked,
+    };
+    const next = { ...$progressMap.get(), [topicId]: updated };
+    $progressMap.set(next);
+    await persistMap(next);
+    return updated;
+  });
 }
 
 export async function recordQuizScore(
@@ -167,20 +183,22 @@ export async function recordQuizScore(
   scorePct: number,
   now = Date.now(),
 ): Promise<TopicProgress> {
-  await initProgressStore();
-  const clamped = Math.max(0, Math.min(100, Math.round(scorePct)));
-  const current = getTopicProgress(topicId);
-  const updated: TopicProgress = {
-    ...current,
-    id: topicId,
-    state: current.state === 'unseen' ? 'visited' : current.state,
-    firstSeenAt: current.firstSeenAt ?? now,
-    quizBest: current.quizBest !== undefined ? Math.max(current.quizBest, clamped) : clamped,
-  };
-  const next = { ...$progressMap.get(), [topicId]: updated };
-  $progressMap.set(next);
-  await persistMap(next);
-  return updated;
+  return enqueueMutation(async () => {
+    await initProgressStore();
+    const clamped = Math.max(0, Math.min(100, Math.round(scorePct)));
+    const current = getTopicProgress(topicId);
+    const updated: TopicProgress = {
+      ...current,
+      id: topicId,
+      state: current.state === 'unseen' ? 'visited' : current.state,
+      firstSeenAt: current.firstSeenAt ?? now,
+      quizBest: current.quizBest !== undefined ? Math.max(current.quizBest, clamped) : clamped,
+    };
+    const next = { ...$progressMap.get(), [topicId]: updated };
+    $progressMap.set(next);
+    await persistMap(next);
+    return updated;
+  });
 }
 
 export function resetProgressStoreForTests(): void {
@@ -188,4 +206,5 @@ export function resetProgressStoreForTests(): void {
   $progressHydrated.set(false);
   $storageFallback.set(false);
   initPromise = null;
+  writeQueue = Promise.resolve();
 }

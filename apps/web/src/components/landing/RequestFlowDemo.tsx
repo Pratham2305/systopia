@@ -1,4 +1,5 @@
 import { createRng } from '@systopia/viz-core';
+import { useHydrated, usePrefersReducedMotion } from '@systopia/viz-react';
 import {
   Activity,
   AlertTriangle,
@@ -110,7 +111,8 @@ function advanceSnapshot(
 }
 
 export function RequestFlowDemo() {
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const hydrated = useHydrated();
+  const reducedMotion = usePrefersReducedMotion();
   const [running, setRunning] = useState(false);
   const [serverBDown, setServerBDown] = useState(false);
   const [healthChecks, setHealthChecks] = useState(true);
@@ -119,19 +121,8 @@ export function RequestFlowDemo() {
   const rngRef = useRef<() => number>(createRng(INITIAL_SEED));
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => {
-      setReducedMotion(mq.matches);
-      if (mq.matches) {
-        setRunning(false);
-      } else {
-        setRunning(true);
-      }
-    };
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
+    setRunning(!reducedMotion);
+  }, [reducedMotion]);
 
   const stepOnce = useCallback(() => {
     const jitterMs = 12 + Math.floor(rngRef.current() * 19);
@@ -178,6 +169,9 @@ export function RequestFlowDemo() {
   return (
     <section
       aria-label="Interactive load balancer request flow preview"
+      aria-busy={!hydrated}
+      data-testid="request-flow-demo"
+      data-hydrated={hydrated ? 'true' : 'false'}
       className="surface-card p-4 sm:p-5"
       onKeyDown={(e) => {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLButtonElement) return;
@@ -206,8 +200,9 @@ export function RequestFlowDemo() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={!hydrated}
             onClick={() => setRunning((r) => !r)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[var(--blueprint)] px-3 py-2 text-xs font-semibold text-[var(--blueprint-ink)] transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[var(--blueprint)] px-3 py-2 text-xs font-semibold text-[var(--blueprint-ink)] hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
             aria-pressed={running}
           >
             {running ? (
@@ -220,8 +215,9 @@ export function RequestFlowDemo() {
 
           <button
             type="button"
+            disabled={!hydrated}
             onClick={stepOnce}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--border-strong)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--border-strong)] disabled:cursor-wait disabled:opacity-60"
           >
             <StepForward className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Step</span>
@@ -229,8 +225,9 @@ export function RequestFlowDemo() {
 
           <button
             type="button"
+            disabled={!hydrated}
             onClick={reset}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--border-strong)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--border-strong)] disabled:cursor-wait disabled:opacity-60"
             aria-label="Reset simulation"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -407,9 +404,10 @@ export function RequestFlowDemo() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={!hydrated}
             onClick={() => setServerBDown((d) => !d)}
             aria-pressed={serverBDown}
-            className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold disabled:cursor-wait disabled:opacity-60 ${
               serverBDown
                 ? 'border-[var(--fail)] bg-[var(--fail-surface)] text-[var(--fail)]'
                 : 'border-[var(--border)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--border-strong)]'
@@ -421,9 +419,10 @@ export function RequestFlowDemo() {
 
           <button
             type="button"
+            disabled={!hydrated}
             onClick={() => setHealthChecks((h) => !h)}
             aria-pressed={healthChecks}
-            className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold disabled:cursor-wait disabled:opacity-60 ${
               healthChecks
                 ? 'border-[var(--ok)] bg-[var(--ok-surface)] text-[var(--ok)]'
                 : 'border-[var(--warn)] bg-[var(--warn-surface)] text-[var(--warn)]'

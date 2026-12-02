@@ -104,11 +104,27 @@
 
   syncUi(getCurrentTheme());
 
+  let clearRafId = 0;
+
   btn?.addEventListener('click', () => {
+    const root = document.documentElement;
     const next: 'light' | 'dark' = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    document.documentElement.style.colorScheme = next;
+    if (clearRafId) {
+      window.cancelAnimationFrame(clearRafId);
+      clearRafId = 0;
+    }
+    root.classList.add('theme-switching');
+    root.setAttribute('data-theme', next);
+    root.style.colorScheme = next;
     persistTheme(next);
     syncUi(next);
+    // Flush computed styles while transitions are suppressed so theme tokens snap immediately.
+    void window.getComputedStyle(root).backgroundColor;
+    clearRafId = window.requestAnimationFrame(() => {
+      clearRafId = window.requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+        clearRafId = 0;
+      });
+    });
   });
 </script>

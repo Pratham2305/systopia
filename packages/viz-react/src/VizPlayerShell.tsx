@@ -1,5 +1,6 @@
 import { FileText, Pause, Play, RotateCcw, Share2, SkipBack, SkipForward } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { useHydrated } from './hooks/useHydrated.ts';
 
 export const SPEED_OPTIONS = [0.5, 1, 2, 4] as const;
 export type SimSpeed = (typeof SPEED_OPTIONS)[number];
@@ -14,6 +15,7 @@ export interface VizPlayerShellProps {
   title: string;
   subtitle?: string;
   tierLabel: string;
+  hydrated?: boolean;
   running: boolean;
   onToggleRunning: () => void;
   onStepForward: () => void;
@@ -39,6 +41,7 @@ export function VizPlayerShell({
   title,
   subtitle,
   tierLabel,
+  hydrated,
   running,
   onToggleRunning,
   onStepForward,
@@ -61,6 +64,8 @@ export function VizPlayerShell({
 }: VizPlayerShellProps) {
   const headingId = useId();
   const sectionRef = useRef<HTMLElement>(null);
+  const ownHydrated = useHydrated();
+  const isHydrated = hydrated ?? ownHydrated;
   const [showTranscript, setShowTranscript] = useState(false);
   const [shareStatus, setShareStatus] = useState('');
 
@@ -120,6 +125,8 @@ export function VizPlayerShell({
     <section
       ref={sectionRef}
       aria-labelledby={headingId}
+      aria-busy={!isHydrated}
+      data-hydrated={isHydrated ? 'true' : 'false'}
       className="surface-card space-y-4 p-4 sm:p-5"
     >
       {/* Header row */}
@@ -162,8 +169,9 @@ export function VizPlayerShell({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={!isHydrated}
             onClick={onToggleRunning}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[var(--blueprint)] px-3.5 py-2 font-display text-sm font-semibold text-[var(--blueprint-ink)] transition hover:opacity-95"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[var(--blueprint)] px-3.5 py-2 font-display text-sm font-semibold text-[var(--blueprint-ink)] hover:opacity-95 disabled:cursor-wait disabled:opacity-60"
           >
             {running ? (
               <Pause className="h-4 w-4" aria-hidden="true" />
@@ -177,8 +185,8 @@ export function VizPlayerShell({
             <button
               type="button"
               onClick={onStepBack}
-              disabled={!canStepBack}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)] disabled:opacity-45"
+              disabled={!isHydrated || !canStepBack}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               <SkipBack className="h-4 w-4" aria-hidden="true" />
               <span>Back</span>
@@ -188,8 +196,8 @@ export function VizPlayerShell({
           <button
             type="button"
             onClick={onStepForward}
-            disabled={!canStepForward}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)] disabled:opacity-45"
+            disabled={!isHydrated || !canStepForward}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)] disabled:cursor-not-allowed disabled:opacity-45"
           >
             <SkipForward className="h-4 w-4" aria-hidden="true" />
             <span>Step</span>
@@ -197,8 +205,9 @@ export function VizPlayerShell({
 
           <button
             type="button"
+            disabled={!isHydrated}
             onClick={onReset}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -212,9 +221,10 @@ export function VizPlayerShell({
               <button
                 key={opt}
                 type="button"
+                disabled={!isHydrated}
                 aria-pressed={speed === opt}
                 onClick={() => onChangeSpeed(opt)}
-                className={`min-h-9 rounded px-2 font-mono-code text-xs font-semibold ${
+                className={`min-h-9 rounded px-2 font-mono-code text-xs font-semibold disabled:cursor-wait disabled:opacity-60 ${
                   speed === opt
                     ? 'bg-[var(--blueprint)] text-[var(--blueprint-ink)]'
                     : 'text-[var(--ink)] hover:bg-[var(--paper-recessed)]'
@@ -228,8 +238,9 @@ export function VizPlayerShell({
           {onShare && (
             <button
               type="button"
+              disabled={!isHydrated}
               onClick={handleShare}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />
               <span>Share link</span>
@@ -238,9 +249,10 @@ export function VizPlayerShell({
 
           <button
             type="button"
+            disabled={!isHydrated}
             aria-expanded={showTranscript}
             onClick={() => setShowTranscript((v) => !v)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper)] px-3 py-2 font-display text-sm font-semibold text-[var(--ink)] hover:border-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           >
             <FileText className="h-4 w-4" aria-hidden="true" />
             <span>{showTranscript ? 'Hide transcript' : 'Transcript'}</span>
@@ -266,7 +278,11 @@ export function VizPlayerShell({
           <kbd className="rounded border border-[var(--border)] px-1">R</kbd> reset
         </p>
         <output aria-live="polite" className="font-mono-code font-semibold text-[var(--ok)]">
-          {shareStatus}
+          {!isHydrated ? (
+            <span className="text-[var(--ink-muted)]">Loading interactive controls…</span>
+          ) : (
+            shareStatus
+          )}
         </output>
       </div>
 

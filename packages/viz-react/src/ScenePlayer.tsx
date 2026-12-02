@@ -12,6 +12,7 @@ import {
   SceneShareSchema,
 } from '@systopia/viz-core';
 import { useEffect, useId, useMemo, useState } from 'react';
+import { useHydrated } from './hooks/useHydrated.ts';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion.ts';
 import { useVirtualRaf } from './hooks/useVirtualRaf.ts';
 import { persistAndCopyShareState } from './utils/shareUrl.ts';
@@ -23,6 +24,7 @@ export interface ScenePlayerProps {
 }
 
 export function ScenePlayer({ scene, defaultVariant }: ScenePlayerProps) {
+  const hydrated = useHydrated();
   const reducedMotion = usePrefersReducedMotion();
   const scrubId = useId();
   const variantKeys = useMemo(
@@ -33,7 +35,7 @@ export function ScenePlayer({ scene, defaultVariant }: ScenePlayerProps) {
 
   const [variantKey, setVariantKey] = useState<string | undefined>(initialVariant);
   const [stepIndex, setStepIndex] = useState(0);
-  const [stepProgress, setStepProgress] = useState(reducedMotion ? 1 : 0.65);
+  const [stepProgress, setStepProgress] = useState(0.65);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState<SimSpeed>(1);
 
@@ -47,9 +49,11 @@ export function ScenePlayer({ scene, defaultVariant }: ScenePlayerProps) {
     setStepIndex(parsed.step);
   }, [scene.id, scene.variants]);
 
+  const effectiveProgress = reducedMotion ? 1 : stepProgress;
+
   const renderState = useMemo(
-    () => computeSceneRenderState(scene, variantKey, stepIndex, stepProgress),
-    [scene, variantKey, stepIndex, stepProgress],
+    () => computeSceneRenderState(scene, variantKey, stepIndex, effectiveProgress),
+    [scene, variantKey, stepIndex, effectiveProgress],
   );
 
   const totalSteps = renderState.steps.length;
@@ -142,9 +146,10 @@ export function ScenePlayer({ scene, defaultVariant }: ScenePlayerProps) {
             <button
               key={key}
               type="button"
+              disabled={!hydrated}
               aria-pressed={active}
               onClick={() => handleSelectVariant(key)}
-              className={`min-h-11 rounded-md border px-3 py-1.5 font-display text-xs font-semibold transition ${
+              className={`min-h-11 rounded-md border px-3 py-1.5 font-display text-xs font-semibold disabled:cursor-wait disabled:opacity-60 ${
                 active
                   ? 'border-[var(--blueprint)] bg-[var(--blueprint)] text-[var(--blueprint-ink)]'
                   : 'border-[var(--border-strong)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--blueprint)]'
@@ -168,6 +173,7 @@ export function ScenePlayer({ scene, defaultVariant }: ScenePlayerProps) {
       <input
         id={scrubId}
         type="range"
+        disabled={!hydrated}
         min={0}
         max={Math.max(0, totalSteps - 1)}
         value={clampedStep}
@@ -176,7 +182,7 @@ export function ScenePlayer({ scene, defaultVariant }: ScenePlayerProps) {
           setStepIndex(Number(e.target.value));
           setStepProgress(reducedMotion ? 1 : 0.65);
         }}
-        className="min-h-11 w-full max-w-md accent-[var(--blueprint)]"
+        className="min-h-11 w-full max-w-md accent-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
       />
     </div>
   );
@@ -202,6 +208,7 @@ export function ScenePlayer({ scene, defaultVariant }: ScenePlayerProps) {
       title={scene.title}
       subtitle="Step through request flow and state transitions"
       tierLabel="Interactive Scene (Tier B)"
+      hydrated={hydrated}
       running={running}
       onToggleRunning={handleToggleRunning}
       onStepForward={handleStepForward}

@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react';
 import { Bookmark, CheckCircle2, Flag } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   $progressMap,
   initProgressStore,
@@ -16,13 +16,39 @@ interface TopicFooterActionsProps {
 
 export function TopicFooterActions({ topicId, topicTitle, lastReviewed }: TopicFooterActionsProps) {
   const progressMap = useStore($progressMap);
+  const [hydrated, setHydrated] = useState(false);
+  const [saving, setSaving] = useState(false);
   const progress = progressMap[topicId] ?? { id: topicId, state: 'unseen' as const };
   const isLearned = progress.state === 'learned';
   const isBookmarked = Boolean(progress.bookmarked);
 
   useEffect(() => {
-    void initProgressStore();
+    let active = true;
+    void initProgressStore().finally(() => {
+      if (active) setHydrated(true);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
+
+  async function handleToggleLearned() {
+    setSaving(true);
+    try {
+      await setTopicLearned(topicId, !isLearned);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleToggleBookmark() {
+    setSaving(true);
+    try {
+      await toggleTopicBookmarked(topicId);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   const issueTitle = encodeURIComponent(`[Content] ${topicTitle} (${topicId})`);
   const issueBody = encodeURIComponent(
@@ -31,13 +57,20 @@ export function TopicFooterActions({ topicId, topicTitle, lastReviewed }: TopicF
   const issueHref = `https://github.com/Pratham2305/systopia/issues/new?title=${issueTitle}&body=${issueBody}`;
 
   return (
-    <footer className="surface-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+    <footer
+      data-testid="topic-footer-actions"
+      data-hydrated={hydrated ? 'true' : 'false'}
+      data-saving={saving ? 'true' : 'false'}
+      aria-busy={!hydrated || saving}
+      className="surface-card flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => void setTopicLearned(topicId, !isLearned)}
+          disabled={!hydrated || saving}
+          onClick={() => void handleToggleLearned()}
           aria-pressed={isLearned}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 font-display text-sm font-semibold ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-4 py-2 font-display text-sm font-semibold disabled:cursor-wait disabled:opacity-60 ${
             isLearned
               ? 'border-[var(--ok)] bg-[var(--ok-surface)] text-[var(--ok)]'
               : 'border-transparent bg-[var(--blueprint)] text-[var(--blueprint-ink)] hover:opacity-90'
@@ -49,9 +82,10 @@ export function TopicFooterActions({ topicId, topicTitle, lastReviewed }: TopicF
 
         <button
           type="button"
-          onClick={() => void toggleTopicBookmarked(topicId)}
+          disabled={!hydrated || saving}
+          onClick={() => void handleToggleBookmark()}
           aria-pressed={isBookmarked}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 py-2 font-display text-sm font-semibold ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 py-2 font-display text-sm font-semibold disabled:cursor-wait disabled:opacity-60 ${
             isBookmarked
               ? 'border-[var(--warn)] bg-[var(--warn-surface)] text-[var(--warn)]'
               : 'border-[var(--border)] bg-[var(--paper)] text-[var(--ink)] hover:border-[var(--border-strong)]'

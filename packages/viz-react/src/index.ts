@@ -1,3 +1,4 @@
+export { useHydrated } from './hooks/useHydrated.ts';
 export { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion.ts';
 export { useVirtualRaf } from './hooks/useVirtualRaf.ts';
 export { ScenePlayer, type ScenePlayerProps } from './ScenePlayer.tsx';

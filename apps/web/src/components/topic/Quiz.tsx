@@ -1,5 +1,5 @@
 import { CheckCircle2, HelpCircle, RotateCcw, XCircle } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { QuizItem } from '../../lib/content-schema.ts';
 import { recordQuizScore } from '../../stores/progress.ts';
 
@@ -9,8 +9,14 @@ interface QuizProps {
 }
 
 export function Quiz({ topicId, items }: QuizProps) {
+  const [hydrated, setHydrated] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState<Record<string, number>>({});
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   const mcqItems = useMemo(() => items.filter((item) => item.type === 'mcq'), [items]);
 
@@ -27,7 +33,7 @@ export function Quiz({ topicId, items }: QuizProps) {
     [mcqItems, selected],
   );
 
-  function handleSelect(itemId: string, optionIdx: number) {
+  async function handleSelect(itemId: string, optionIdx: number) {
     const next = { ...selected, [itemId]: optionIdx };
     setSelected(next);
 
@@ -36,7 +42,12 @@ export function Quiz({ topicId, items }: QuizProps) {
       if (answered === mcqItems.length) {
         const correct = mcqItems.filter((item) => next[item.id] === item.answerIndex).length;
         const pct = Math.round((correct / mcqItems.length) * 100);
-        void recordQuizScore(topicId, pct);
+        setSaving(true);
+        try {
+          await recordQuizScore(topicId, pct);
+        } finally {
+          setSaving(false);
+        }
       }
     }
   }
@@ -47,7 +58,14 @@ export function Quiz({ topicId, items }: QuizProps) {
   }
 
   return (
-    <section aria-labelledby="quiz-heading" className="surface-card space-y-5 p-5 sm:p-6">
+    <section
+      aria-labelledby="quiz-heading"
+      data-testid="topic-quiz"
+      data-hydrated={hydrated ? 'true' : 'false'}
+      data-saving={saving ? 'true' : 'false'}
+      aria-busy={!hydrated || saving}
+      className="surface-card space-y-5 p-5 sm:p-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
         <div>
           <p className="font-mono-code text-xs text-[var(--ink-muted)]">QUICK CHECK</p>
@@ -67,8 +85,9 @@ export function Quiz({ topicId, items }: QuizProps) {
           )}
           <button
             type="button"
+            disabled={!hydrated}
             onClick={handleReset}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--border-strong)]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--paper)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[var(--border-strong)] disabled:cursor-wait disabled:opacity-60"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset quiz</span>
@@ -93,9 +112,10 @@ export function Quiz({ topicId, items }: QuizProps) {
                 </p>
                 <button
                   type="button"
+                  disabled={!hydrated}
                   onClick={() => setRevealed((r) => ({ ...r, [item.id]: !isShown }))}
                   aria-expanded={isShown}
-                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-3 py-2 text-xs font-semibold text-[var(--ink)]"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-3 py-2 text-xs font-semibold text-[var(--ink)] disabled:cursor-wait disabled:opacity-60"
                 >
                   <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{isShown ? 'Hide answer' : 'Reveal answer'}</span>
@@ -148,9 +168,10 @@ export function Quiz({ topicId, items }: QuizProps) {
                       <button
                         key={opt}
                         type="button"
-                        onClick={() => handleSelect(item.id, optIdx)}
+                        disabled={!hydrated}
+                        onClick={() => void handleSelect(item.id, optIdx)}
                         aria-pressed={isPicked}
-                        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md border px-3.5 py-2.5 text-left text-sm transition-colors ${optionClass}`}
+                        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-md border px-3.5 py-2.5 text-left text-sm disabled:cursor-wait disabled:opacity-60 ${optionClass}`}
                       >
                         <span>{opt}</span>
                         {hasChosen && isRightOption && (

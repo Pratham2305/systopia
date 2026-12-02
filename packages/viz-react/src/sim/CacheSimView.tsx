@@ -19,6 +19,7 @@ import {
 } from '@systopia/viz-core';
 import { Database, Trash2 } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useHydrated } from '../hooks/useHydrated.ts';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.ts';
 import { useVirtualRaf } from '../hooks/useVirtualRaf.ts';
 import { persistAndCopyShareState } from '../utils/shareUrl.ts';
@@ -47,6 +48,7 @@ const EDGES: Record<'client-app' | 'app-cache' | 'app-db' | 'cache-db', EdgeDef>
 };
 
 export function CacheSimView() {
+  const hydrated = useHydrated();
   const reducedMotion = usePrefersReducedMotion();
   const strategyId = useId();
   const capId = useId();
@@ -112,9 +114,10 @@ export function CacheSimView() {
           </label>
           <select
             id={strategyId}
+            disabled={!hydrated}
             value={params.strategy}
             onChange={(e) => update({ strategy: e.target.value as CacheStrategy })}
-            className="min-h-11 w-full rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-3 py-2 font-display text-sm font-medium text-[var(--ink)]"
+            className="min-h-11 w-full rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-3 py-2 font-display text-sm font-medium text-[var(--ink)] disabled:cursor-wait disabled:opacity-60"
           >
             {CACHE_STRATEGIES.map((st) => (
               <option key={st} value={st}>
@@ -135,11 +138,12 @@ export function CacheSimView() {
           <input
             id={capId}
             type="range"
+            disabled={!hydrated}
             min={2}
             max={12}
             value={params.capacity}
             onChange={(e) => update({ capacity: Number(e.target.value) })}
-            className="min-h-11 w-full accent-[var(--blueprint)]"
+            className="min-h-11 w-full accent-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           />
         </div>
 
@@ -154,12 +158,13 @@ export function CacheSimView() {
           <input
             id={ttlId}
             type="range"
+            disabled={!hydrated}
             min={1000}
             max={15000}
             step={500}
             value={params.ttlMs}
             onChange={(e) => update({ ttlMs: Number(e.target.value) })}
-            className="min-h-11 w-full accent-[var(--blueprint)]"
+            className="min-h-11 w-full accent-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           />
         </div>
 
@@ -176,12 +181,13 @@ export function CacheSimView() {
           <input
             id={readRatioId}
             type="range"
+            disabled={!hydrated}
             min={20}
             max={95}
             step={5}
             value={params.readRatioPct}
             onChange={(e) => update({ readRatioPct: Number(e.target.value) })}
-            className="min-h-11 w-full accent-[var(--blueprint)]"
+            className="min-h-11 w-full accent-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           />
         </div>
       </div>
@@ -190,9 +196,10 @@ export function CacheSimView() {
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
+          disabled={!hydrated}
           aria-pressed={params.zipfSkew}
           onClick={() => update({ zipfSkew: !params.zipfSkew })}
-          className={`min-h-11 rounded-md border px-3 py-2 font-display text-xs font-semibold ${
+          className={`min-h-11 rounded-md border px-3 py-2 font-display text-xs font-semibold disabled:cursor-wait disabled:opacity-60 ${
             params.zipfSkew
               ? 'border-[var(--ok)] bg-[var(--ok-surface)] text-[var(--ok)]'
               : 'border-[var(--border-strong)] bg-[var(--paper-elevated)] text-[var(--ink)]'
@@ -203,11 +210,12 @@ export function CacheSimView() {
 
         <button
           type="button"
+          disabled={!hydrated}
           onClick={() => {
             simRef.current?.wipeCache();
             if (simRef.current) setSnapshot(simRef.current.snapshot());
           }}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--warn)] bg-[var(--warn-surface)] px-3 py-2 font-display text-xs font-bold text-[var(--warn)]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--warn)] bg-[var(--warn-surface)] px-3 py-2 font-display text-xs font-bold text-[var(--warn)] disabled:cursor-wait disabled:opacity-60"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Flush Cache (Cold Start)</span>
@@ -215,12 +223,13 @@ export function CacheSimView() {
 
         <button
           type="button"
+          disabled={!hydrated}
           aria-pressed={params.dbSlowdown}
           onClick={() => {
             simRef.current?.toggleDbSlowdown();
             if (simRef.current) setSnapshot(simRef.current.snapshot());
           }}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 font-display text-xs font-bold ${
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 font-display text-xs font-bold disabled:cursor-wait disabled:opacity-60 ${
             params.dbSlowdown
               ? 'border-[var(--fail)] bg-[var(--fail-surface)] text-[var(--fail)]'
               : 'border-[var(--border-strong)] bg-[var(--paper-elevated)] text-[var(--ink)]'
@@ -320,6 +329,7 @@ export function CacheSimView() {
       title="Cache Strategy & Hit-Ratio Simulator"
       subtitle={`${STRATEGY_LABELS[params.strategy]} · Virtual clock: ${Math.round(snapshot.nowMs)} ms`}
       tierLabel="Live Simulator (Tier A)"
+      hydrated={hydrated}
       running={running}
       onToggleRunning={() => setRunning((r) => !r)}
       onStepForward={() => {

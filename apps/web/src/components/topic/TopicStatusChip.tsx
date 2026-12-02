@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react';
 import { Bookmark, CheckCircle2, Eye, Info } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   $progressMap,
   $storageFallback,
@@ -15,10 +15,19 @@ interface TopicStatusChipProps {
 export function TopicStatusChip({ topicId }: TopicStatusChipProps) {
   const progressMap = useStore($progressMap);
   const storageFallback = useStore($storageFallback);
+  const [hydrated, setHydrated] = useState(false);
   const progress = progressMap[topicId] ?? { id: topicId, state: 'unseen' as const };
 
   useEffect(() => {
-    void initProgressStore().then(() => markTopicVisited(topicId));
+    let active = true;
+    void initProgressStore()
+      .then(() => markTopicVisited(topicId))
+      .finally(() => {
+        if (active) setHydrated(true);
+      });
+    return () => {
+      active = false;
+    };
   }, [topicId]);
 
   const label =
@@ -32,9 +41,14 @@ export function TopicStatusChip({ topicId }: TopicStatusChipProps) {
         : 'border-[var(--border)] bg-[var(--paper)] text-[var(--ink-muted)]';
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div
+      className="flex flex-wrap items-center gap-2"
+      data-hydrated={hydrated ? 'true' : 'false'}
+      aria-busy={!hydrated}
+    >
       <span
         data-testid="topic-progress-chip"
+        data-hydrated={hydrated ? 'true' : 'false'}
         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono-code text-xs font-semibold ${badgeStyle}`}
       >
         {progress.state === 'learned' ? (

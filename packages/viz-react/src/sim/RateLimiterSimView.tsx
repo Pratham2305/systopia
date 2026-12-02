@@ -12,6 +12,7 @@ import {
 } from '@systopia/viz-core';
 import { ShieldAlert, Zap } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useHydrated } from '../hooks/useHydrated.ts';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.ts';
 import { useVirtualRaf } from '../hooks/useVirtualRaf.ts';
 import { persistAndCopyShareState } from '../utils/shareUrl.ts';
@@ -35,6 +36,7 @@ const EDGE_IN: EdgeDef = { id: 'c-lim', from: 'client', to: 'limiter', label: 'i
 const EDGE_OUT: EdgeDef = { id: 'lim-api', from: 'limiter', to: 'api', label: 'allowed only' };
 
 export function RateLimiterSimView() {
+  const hydrated = useHydrated();
   const reducedMotion = usePrefersReducedMotion();
   const algoId = useId();
   const rpsId = useId();
@@ -99,9 +101,10 @@ export function RateLimiterSimView() {
           </label>
           <select
             id={algoId}
+            disabled={!hydrated}
             value={params.algorithm}
             onChange={(e) => update({ algorithm: e.target.value as RateLimiterAlgorithm })}
-            className="min-h-11 w-full rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-3 py-2 font-display text-sm font-medium text-[var(--ink)]"
+            className="min-h-11 w-full rounded-md border border-[var(--border-strong)] bg-[var(--paper-elevated)] px-3 py-2 font-display text-sm font-medium text-[var(--ink)] disabled:cursor-wait disabled:opacity-60"
           >
             {RATE_LIMITER_ALGORITHMS.map((alg) => (
               <option key={alg} value={alg}>
@@ -122,11 +125,12 @@ export function RateLimiterSimView() {
           <input
             id={rpsId}
             type="range"
+            disabled={!hydrated}
             min={1}
             max={30}
             value={params.rps}
             onChange={(e) => update({ rps: Number(e.target.value) })}
-            className="min-h-11 w-full accent-[var(--blueprint)]"
+            className="min-h-11 w-full accent-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           />
         </div>
 
@@ -143,11 +147,12 @@ export function RateLimiterSimView() {
           <input
             id={limitId}
             type="range"
+            disabled={!hydrated}
             min={2}
             max={20}
             value={params.limit}
             onChange={(e) => update({ limit: Number(e.target.value) })}
-            className="min-h-11 w-full accent-[var(--blueprint)]"
+            className="min-h-11 w-full accent-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           />
         </div>
 
@@ -162,11 +167,12 @@ export function RateLimiterSimView() {
           <input
             id={burstId}
             type="range"
+            disabled={!hydrated}
             min={2}
             max={20}
             value={params.burstCapacity}
             onChange={(e) => update({ burstCapacity: Number(e.target.value) })}
-            className="min-h-11 w-full accent-[var(--blueprint)]"
+            className="min-h-11 w-full accent-[var(--blueprint)] disabled:cursor-wait disabled:opacity-60"
           />
         </div>
       </div>
@@ -175,11 +181,12 @@ export function RateLimiterSimView() {
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
+          disabled={!hydrated}
           onClick={() => {
             simRef.current?.triggerSpike(10);
             if (simRef.current) setSnapshot(simRef.current.snapshot());
           }}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--warn)] bg-[var(--warn-surface)] px-3 py-2 font-display text-xs font-bold text-[var(--warn)]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--warn)] bg-[var(--warn-surface)] px-3 py-2 font-display text-xs font-bold text-[var(--warn)] disabled:cursor-wait disabled:opacity-60"
         >
           <Zap className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Trigger Burst (+10 reqs)</span>
@@ -187,11 +194,12 @@ export function RateLimiterSimView() {
 
         <button
           type="button"
+          disabled={!hydrated}
           onClick={() => {
             simRef.current?.triggerBoundaryBurst();
             if (simRef.current) setSnapshot(simRef.current.snapshot());
           }}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--fail)] bg-[var(--fail-surface)] px-3 py-2 font-display text-xs font-bold text-[var(--fail)]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--fail)] bg-[var(--fail-surface)] px-3 py-2 font-display text-xs font-bold text-[var(--fail)] disabled:cursor-wait disabled:opacity-60"
         >
           <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Boundary Burst Test (2x edge)</span>
@@ -263,6 +271,7 @@ export function RateLimiterSimView() {
       title="Rate Limiter Algorithm Simulator"
       subtitle={`${ALGO_LABELS[params.algorithm]} · Virtual clock: ${Math.round(snapshot.nowMs)} ms`}
       tierLabel="Live Simulator (Tier A)"
+      hydrated={hydrated}
       running={running}
       onToggleRunning={() => setRunning((r) => !r)}
       onStepForward={() => {

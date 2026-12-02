@@ -8,6 +8,7 @@ interface SearchIndexPayload {
 }
 
 export function CommandPalette() {
+  const [hydrated, setHydrated] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<TopicSummary[]>([]);
@@ -16,6 +17,10 @@ export function CommandPalette() {
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   const loadIndex = useCallback(async () => {
     if (loaded) return;
@@ -89,9 +94,12 @@ export function CommandPalette() {
       <button
         ref={triggerRef}
         type="button"
+        disabled={!hydrated}
+        data-testid="command-palette-trigger"
+        data-hydrated={hydrated ? 'true' : 'false'}
         onClick={openPalette}
         title="Search topics (Ctrl+K)"
-        className="inline-flex h-11 min-w-11 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--paper)] px-3 text-sm text-[var(--ink)] transition-colors hover:border-[var(--border-strong)]"
+        className="inline-flex h-11 min-w-11 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--paper)] px-3 text-sm text-[var(--ink)] hover:border-[var(--border-strong)] disabled:cursor-wait disabled:opacity-60"
       >
         <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="hidden sm:inline">Search</span>
@@ -177,7 +185,7 @@ export function CommandPalette() {
                     <a
                       href={item.href}
                       onMouseEnter={() => setActiveIdx(idx)}
-                      className={`block rounded-md px-3 py-2.5 no-underline transition-colors ${
+                      className={`block rounded-md px-3 py-2.5 no-underline ${
                         isSelected
                           ? 'bg-[var(--paper-recessed)] text-[var(--ink)]'
                           : 'text-[var(--ink)] hover:bg-[var(--paper-recessed)]'

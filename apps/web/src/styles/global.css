@@ -104,6 +104,15 @@
   border-radius: 0.5rem;
 }
 
+/* Prevent mid-transition colors during theme flips (both UX snap and a11y contrast checks) */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
