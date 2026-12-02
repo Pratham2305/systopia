@@ -1,0 +1,93 @@
+---
+id: caching-strategies
+title: Caching Strategies
+district: speed
+tldr: Keep copies of expensive or frequent reads in fast memory, choosing how reads and writes coordinate with the source database.
+difficulty: 1
+readMinutes: 7
+interviewFrequency: common
+tier: C
+tags: [caching, latency, consistency, storage]
+prerequisites: []
+related: [load-balancing, cap-theorem]
+world:
+  building: cache-shed
+interview:
+  thirtySecond: "Caching keeps hot data in fast memory so repeated reads avoid slow database or computation paths. How your application coordinates reads and writes—via cache-aside, read-through, write-through, write-back, or write-around—trades read latency against write latency, stale-read risk, and durability. You almost always pair caching with TTLs and invalidation rules because memory is finite and data changes."
+  followUps:
+    - q: "Compare cache-aside and write-through when writes are frequent."
+      hint: "Cache-aside leaves cache population to reads (so unrequested writes never pollute memory), while write-through updates both cache and DB on every write, raising write latency."
+    - q: "What is the main risk of write-back (write-behind) caching?"
+      hint: "Writes are acknowledged as soon as they hit memory, so a cache node crash before asynchronous flush loses recent writes."
+    - q: "How do you limit stale data in cache-aside?"
+      hint: "Combine explicit cache invalidation/deletion on writes with a bounded TTL as a safety net against missed invalidations."
+whenToUse:
+  - "Workloads are read-heavy and skew toward a subset of hot keys."
+  - "Underlying queries or external API calls are expensive and bounded staleness is acceptable."
+whenNotToUse:
+  - "Every read must reflect the latest write immediately with zero tolerance for stale cache entries."
+  - "Access patterns are uniformly random writes or one-off scans that never reuse cached keys."
+tradeoffs:
+  - "Improves read latency and offloads the database at the cost of potential stale reads."
+  - "Write-back accelerates writes but risks data loss if the cache crashes before flushing."
+  - "Cold caches or mass expirations can trigger a stampede onto the backing store."
+sources:
+  - title: "MDN Web Docs — HTTP Caching Concepts"
+    url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+  - title: "RFC 9111 — HTTP Caching"
+    url: "https://www.rfc-editor.org/rfc/rfc9111"
+status: draft
+---
+
+## The problem
+
+Reading a row from disk-backed storage, joining several tables, or computing a personalized response can take tens of milliseconds and saturate database CPU under heavy load. Often the same popular items—user profiles, product details, session tokens—are read thousands of times per second while changing far less frequently.
+
+## Interactive schematic
+
+<figure class="surface-card p-4">
+  <svg viewBox="0 0 640 210" class="block h-auto w-full" role="img" aria-label="Static schematic of cache-aside lookup showing app checking cache before falling back to database">
+    <line x1="125" y1="105" x2="230" y2="105" stroke="var(--border-strong)" stroke-width="2" />
+    <line x1="340" y1="90" x2="455" y2="55" stroke="var(--district-speed)" stroke-width="2" />
+    <line x1="340" y1="120" x2="455" y2="155" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="5 5" />
+    <rect x="25" y="75" width="100" height="60" rx="8" fill="var(--paper)" stroke="var(--border-strong)" stroke-width="2" />
+    <text x="75" y="109" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Client</text>
+    <rect x="230" y="68" width="110" height="74" rx="8" fill="var(--paper)" stroke="var(--blueprint)" stroke-width="2" />
+    <text x="285" y="102" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">App Server</text>
+    <text x="285" y="120" text-anchor="middle" fill="var(--ink-muted)" font-size="10.5">1. Check cache</text>
+    <rect x="455" y="25" width="150" height="58" rx="8" fill="var(--paper)" stroke="var(--district-speed)" stroke-width="2.5" />
+    <text x="530" y="50" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">In-Memory Cache</text>
+    <text x="530" y="68" text-anchor="middle" fill="var(--ok)" font-size="11">Hit: fast return</text>
+    <rect x="455" y="127" width="150" height="58" rx="8" fill="var(--paper)" stroke="var(--district-data)" stroke-width="2" />
+    <text x="530" y="152" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Database</text>
+    <text x="530" y="170" text-anchor="middle" fill="var(--ink-muted)" font-size="11">2. Fallback on miss</text>
+  </svg>
+  <figcaption class="mt-2 font-mono-code text-xs text-[var(--ink-muted)]">
+    In cache-aside, the application coordinates lookups and populates the cache only when a key misses.
+  </figcaption>
+</figure>
+
+## How it works
+
+1. **Read path:** When a request arrives, either the application (**cache-aside**) or the cache layer itself (**read-through**) checks memory by key.
+2. **Hit vs miss:** On a hit, the cached value returns directly. On a miss, the value is fetched from the backing database, written into the cache with a time-to-live (TTL), and returned.
+3. **Write path:** When data changes, the system chooses whether to update the cache synchronously (**write-through**), buffer writes in memory and flush later (**write-back**), or bypass the cache on writes (**write-around**, often paired with deleting stale keys).
+
+## Variants and options
+
+| Strategy | Who populates / updates cache | Read behavior | Write trade-off |
+|---|---|---|---|
+| **Cache-aside (lazy)** | Application code | Cache misses fall back to DB and backfill | Only requested keys enter cache; race conditions possible on concurrent write + miss |
+| **Read-through** | Cache provider on miss | Same lazy fill, hidden behind cache API | Simplifies app code; requires cache plugin for DB |
+| **Write-through** | Cache + DB updated synchronously | High hit rate for recently written keys | Higher write latency; unused writes consume cache RAM |
+| **Write-back (behind)** | Cache acks write, flushes to DB async | Fast reads and coalesced writes | Risk of data loss if cache crashes before flush |
+| **Write-around** | Writes go straight to DB (often invalidating cache) | Avoids polluting cache with write-only data | Next read after write suffers a cache miss |
+
+## Trade-offs and limitations
+
+- **Stale reads & invalidation races:** Concurrent read-miss and database update can write an older value into the cache unless mitigated with short TTLs, versioning, or delete-on-write ordering.
+- **Cache stampede (thundering herd):** When a very hot key expires or the cache restarts cold, many simultaneous requests miss and hammer the database together. Request coalescing (singleflight) and jittered TTLs prevent cascading overload.
+
+## Numbers to remember
+
+- **Order of magnitude:** An in-memory lookup within the same datacenter typically completes in sub-millisecond to ~1 ms over the network, compared with several milliseconds to tens of milliseconds for disk/index database queries (depending on query complexity and network hops).

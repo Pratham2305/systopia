@@ -1,0 +1,92 @@
+---
+id: cap-theorem
+title: CAP Theorem
+district: consensus
+tldr: During a network partition, a distributed data store must choose between rejecting some requests (Consistency) or risking stale/divergent data (Availability).
+difficulty: 2
+readMinutes: 6
+interviewFrequency: common
+tier: C
+tags: [distributed-systems, consistency, availability, partitions]
+prerequisites: []
+related: [load-balancing, caching-strategies]
+world:
+  building: council-hall
+interview:
+  thirtySecond: "The CAP theorem states that in a distributed system storing shared mutable data, network partitions are inevitable—so when a partition separates nodes, you must choose between Consistency (every read sees the latest write or errors) and Availability (every reachable node responds, even if it cannot verify peers). In normal operation without a partition, you can have both, though PACELC reminds us you still trade latency against consistency."
+  followUps:
+    - q: "Why is 'pick 2 of 3: C, A, or P' a misleading phrasing?"
+      hint: "Real networks can drop or delay packets at any time, so you cannot opt out of partitions. The real choice is CP vs AP when a partition occurs."
+    - q: "What does Consistency mean in CAP versus ACID?"
+      hint: "In CAP, Consistency means linearizability (atomic single-copy semantics across nodes). In ACID, Consistency means preserving application-defined invariants and constraints."
+    - q: "What happens in a CP system vs an AP system during a partition?"
+      hint: "A CP node on the minority side refuses writes/reads to avoid divergence; an AP node continues serving local state and reconciles conflicts once healed."
+whenToUse:
+  - "Choosing replication and failure behavior for distributed databases (CP for ledgers/locks, AP for feeds/carts)."
+  - "Explaining why minority-side nodes return errors during split-brain prevention."
+whenNotToUse:
+  - "Treating CAP as a complete model for normal non-partitioned operation (use PACELC to reason about normal-case latency vs consistency)."
+  - "Single-node databases without cross-node replication."
+tradeoffs:
+  - "Choosing CP preserves linearizable state during partitions at the cost of rejecting requests on isolated nodes."
+  - "Choosing AP keeps endpoints responsive during partitions at the cost of stale reads and merge/conflict resolution."
+sources:
+  - title: "Gilbert & Lynch (2002) — Brewer's Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services"
+    url: "https://doi.org/10.1145/564585.564601"
+  - title: "Jepsen — Consistency Models"
+    url: "https://jepsen.io/consistency"
+status: draft
+---
+
+## The problem
+
+Replicating data across multiple machines or regions improves durability and scale. However, the network links between those machines can fail or drop packets, splitting the cluster into isolated groups that cannot tell whether peers crashed or are merely unreachable. When a client sends a read or write to one side of that split, the system must decide how to respond.
+
+## Interactive schematic
+
+<figure class="surface-card p-4">
+  <svg viewBox="0 0 640 215" class="block h-auto w-full" role="img" aria-label="Static schematic showing two replicated nodes separated by a network partition and the CP versus AP choice">
+    <line x1="210" y1="108" x2="430" y2="108" stroke="var(--fail)" stroke-width="2.5" stroke-dasharray="6 5" />
+    <rect x="275" y="88" width="90" height="40" rx="6" fill="var(--fail-surface)" stroke="var(--fail)" stroke-width="1.5" />
+    <text x="320" y="112" text-anchor="middle" fill="var(--fail)" font-size="11.5" font-weight="700">PARTITION</text>
+    <rect x="40" y="55" width="170" height="106" rx="8" fill="var(--paper)" stroke="var(--district-consensus)" stroke-width="2" />
+    <text x="125" y="86" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Node Group A</text>
+    <text x="125" y="108" text-anchor="middle" fill="var(--ink-muted)" font-size="11">Writes v2 locally</text>
+    <text x="125" y="132" text-anchor="middle" fill="var(--ok)" font-size="10.5">Majority / Reachable</text>
+    <rect x="430" y="55" width="170" height="106" rx="8" fill="var(--paper)" stroke="var(--district-consensus)" stroke-width="2" />
+    <text x="515" y="86" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Node Group B</text>
+    <text x="515" y="108" text-anchor="middle" fill="var(--ink-muted)" font-size="11">Only knows v1</text>
+    <text x="515" y="128" text-anchor="middle" fill="var(--warn)" font-size="10.5">CP: Reject · AP: Serve v1</text>
+  </svg>
+  <figcaption class="mt-2 font-mono-code text-xs text-[var(--ink-muted)]">
+    Under a partition, an isolated node cannot know if Group A updated data—so it either refuses (CP) or responds with potentially stale state (AP).
+  </figcaption>
+</figure>
+
+## How it works
+
+In the formal Gilbert and Lynch proof of Brewer's CAP conjecture:
+
+1. **Consistency (C):** Specifically *linearizability*—every read returns the value of the most recent completed write (or a later one) as if there were a single atomic copy.
+2. **Availability (A):** Every request received by a non-failing node must receive a non-error response (without guaranteeing it reflects the latest write elsewhere).
+3. **Partition tolerance (P):** The system continues operating despite arbitrary message loss or delay between nodes.
+
+Because asynchronous networks cannot prevent partitions, a distributed store only chooses between **CP** (halt/reject on the disconnected side to protect linearizability) and **AP** (keep responding locally and reconcile later).
+
+## Variants and options
+
+| Mode | Behavior during partition | Examples of fitting workloads | Trade-off |
+|---|---|---|---|
+| **CP (Consistent + Partition-tolerant)** | Minority or isolated nodes reject writes/reads that cannot reach a quorum | Bank balances, inventory locks, leader leases | Reduced availability for clients routed to the isolated side |
+| **AP (Available + Partition-tolerant)** | Nodes accept reads/writes independently and merge later (LWW, CRDTs, conflict resolution) | Shopping carts, social feeds, DNS caches | Stale reads and potential write conflicts to resolve after healing |
+| **No-partition case (PACELC)** | When healthy, choose **Latency (L)** vs **Consistency (C)** | Tunable quorums, async vs sync replication | Sync replication adds round-trip latency even with zero partitions |
+
+## Trade-offs and limitations
+
+- **Not a binary switch for an entire system:** Different endpoints in the same product often make different choices (for example, AP for browsing catalog pages, CP for charging a payment).
+- **Network delays look like partitions:** A slow garbage-collection pause or asymmetric packet loss forces the same timeout trade-off even if cables are intact.
+- **Availability definition is strict:** Even under CP, a *majority* partition typically stays available; only the minority partition stops serving to avoid split brain.
+
+## Numbers to remember
+
+- **Quorum threshold:** In consensus/quorum systems with `N` replicas, a strict majority requires `floor(N / 2) + 1` nodes reachable (for example, 2 of 3, or 3 of 5) to preserve CP guarantees across single-node failures.

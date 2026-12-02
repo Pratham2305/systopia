@@ -1,0 +1,24 @@
+items:
+  - id: cache-write-back-risk
+    type: mcq
+    question: "Which caching write strategy offers the lowest write latency but risks losing recent updates if a cache node crashes before flushing?"
+    options:
+      - "Write-back (write-behind)"
+      - "Write-through"
+      - "Write-around"
+    answerIndex: 0
+    explanation: "Write-back acknowledges writes after updating memory and persists to the backing database asynchronously, creating a durability window before flush."
+  - id: cache-aside-pollution
+    type: mcq
+    question: "A log-ingestion pipeline writes millions of records per minute that are rarely read right away. Which combination avoids filling cache memory with cold writes?"
+    options:
+      - "Write-around or cache-aside (lazy load on read)"
+      - "Write-through on every write"
+      - "Infinite TTL without eviction"
+    answerIndex: 0
+    explanation: "Write-around and cache-aside skip caching items on write so memory is reserved for keys that readers actually request."
+  - id: cache-stampede-flip
+    type: flip
+    question: "What happens during a cache stampede, and name one way to mitigate it?"
+    answer: "Many concurrent requests miss on the same expired hot key and hit the database simultaneously. Mitigate with request coalescing (singleflight), jittered TTLs, or background refresh."
+    explanation: "Coalescing ensures only one worker recomputes or queries the database while peers await its result."

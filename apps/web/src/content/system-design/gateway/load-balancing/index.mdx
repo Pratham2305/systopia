@@ -1,0 +1,97 @@
+---
+id: load-balancing
+title: Load Balancing
+district: gateway
+tldr: Spread incoming requests across multiple backend servers so no single machine saturates and failed instances can be skipped.
+difficulty: 1
+readMinutes: 6
+interviewFrequency: common
+tier: C
+tags: [traffic, availability, scalability, networking]
+prerequisites: []
+related: [caching-strategies, cap-theorem]
+world:
+  building: roundabout
+interview:
+  thirtySecond: "A load balancer sits in front of a pool of backend servers and distributes incoming connections or requests across healthy instances using strategies like round-robin or least-connections. It prevents single-server saturation, enables zero-downtime deployments, and routes around crashed nodes via health checks. The trade-off is an added network hop, operational complexity around sticky state, and the need to make the load balancer itself redundant."
+  followUps:
+    - q: "How do you prevent the load balancer itself from becoming a single point of failure?"
+      hint: "Run at least two load balancers in active-passive (using a floating virtual IP or health-checked DNS) or active-active behind BGP ECMP / anycast."
+    - q: "When would you choose least-connections over round-robin?"
+      hint: "When request costs vary widely or servers have uneven latency; round-robin keeps sending equal counts to a slow server whose queue is backing up."
+    - q: "What is the trade-off between L4 and L7 load balancing?"
+      hint: "L4 forwards TCP/UDP packets quickly without inspecting HTTP payloads, whereas L7 terminates TLS/HTTP to route by path or header at higher CPU and latency cost."
+whenToUse:
+  - "Traffic exceeds what one server can handle reliably within target latency."
+  - "You need rolling deployments or automatic failover when an instance crashes."
+whenNotToUse:
+  - "A single small instance handles peak load with plenty of headroom and downtime during deploys is acceptable."
+  - "Long-lived stateful connections exist without a plan for session externalization or connection draining."
+tradeoffs:
+  - "Adds an extra network hop and a component that must itself be redundant (active-passive or active-active)."
+  - "Sticky sessions keep state simple in memory but skew load and break when an instance restarts."
+  - "Layer-7 inspection enables smart routing but costs more CPU and requires TLS termination at the balancer."
+sources:
+  - title: "Google SRE Book — Load Balancing in the Datacenter"
+    url: "https://sre.google/sre-book/load-balancing-datacenter/"
+  - title: "Designing Data-Intensive Applications (Reference)"
+    url: "https://dataintensive.net/"
+status: draft
+---
+
+## The problem
+
+Suppose your application runs on a single server that handles 500 requests per second comfortably. As traffic grows to 1,500 requests per second—or when that one machine crashes or needs a kernel reboot—requests queue up, latency spikes, and users see errors. Adding more backend servers only helps if clients know which healthy machine to contact without hardcoding IP addresses.
+
+## Interactive schematic
+
+<figure class="surface-card p-4">
+  <svg viewBox="0 0 640 210" class="block h-auto w-full" role="img" aria-label="Static schematic of a client sending traffic through a load balancer to three backend servers">
+    <line x1="125" y1="105" x2="245" y2="105" stroke="var(--border-strong)" stroke-width="2" />
+    <line x1="365" y1="105" x2="470" y2="45" stroke="var(--district-harbor)" stroke-width="2" />
+    <line x1="365" y1="105" x2="470" y2="105" stroke="var(--fail)" stroke-width="2" stroke-dasharray="5 5" />
+    <line x1="365" y1="105" x2="470" y2="165" stroke="var(--district-harbor)" stroke-width="2" />
+    <rect x="25" y="75" width="100" height="60" rx="8" fill="var(--paper)" stroke="var(--border-strong)" stroke-width="2" />
+    <text x="75" y="109" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Clients</text>
+    <rect x="245" y="65" width="120" height="80" rx="8" fill="var(--paper)" stroke="var(--district-harbor)" stroke-width="2.5" />
+    <text x="305" y="102" text-anchor="middle" fill="var(--ink)" font-size="13" font-weight="700">Load Balancer</text>
+    <text x="305" y="120" text-anchor="middle" fill="var(--ink-muted)" font-size="11">Health checks</text>
+    <rect x="470" y="23" width="140" height="44" rx="8" fill="var(--paper)" stroke="var(--ok)" stroke-width="2" />
+    <text x="540" y="50" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Server A (Healthy)</text>
+    <rect x="470" y="83" width="140" height="44" rx="8" fill="var(--fail-surface)" stroke="var(--fail)" stroke-width="2" />
+    <text x="540" y="110" text-anchor="middle" fill="var(--fail)" font-size="12" font-weight="700">Server B (Skipped)</text>
+    <rect x="470" y="143" width="140" height="44" rx="8" fill="var(--paper)" stroke="var(--ok)" stroke-width="2" />
+    <text x="540" y="170" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="700">Server C (Healthy)</text>
+  </svg>
+  <figcaption class="mt-2 font-mono-code text-xs text-[var(--ink-muted)]">
+    A load balancer shields clients from backend churn and drains unhealthy servers automatically.
+  </figcaption>
+</figure>
+
+## How it works
+
+1. **Ingress endpoint:** Clients resolve one DNS name pointing to the load balancer (or an anycast/ECMP tier of balancers) rather than individual backend IPs.
+2. **Backend selection:** For each new connection (L4) or HTTP request (L7), the balancer chooses a healthy backend according to a routing policy.
+3. **Health checking:** Periodically (active probes) or by watching recent errors (passive checks), the balancer removes unresponsive instances from rotation and re-adds them once they pass consecutive checks.
+4. **Graceful draining:** Before shutting down an instance during a deploy, it is marked as draining so new requests stop arriving while in-flight requests finish.
+
+## Variants and options
+
+| Policy / Layer | How it picks a server | Strength | Trade-off |
+|---|---|---|---|
+| **Round-robin** | Cycles sequentially through healthy servers | Simple, zero state per request | Sends equal traffic to a slow server |
+| **Weighted round-robin** | Proportional to configured server weights | Handles mixed hardware sizes | Static weights do not adapt to live slowdown |
+| **Least-connections** | Picks server with fewest active in-flight requests | Adapts well to variable request cost | Needs connection tracking; newly added nodes can get flooded without slow-start |
+| **IP / Consistent hash** | Hashes client IP or request key to a backend | Improves local cache affinity | Skewed traffic if one key/IP dominates |
+| **L4 vs L7** | L4 routes TCP/UDP tuples; L7 inspects HTTP/gRPC | L4 is lower overhead; L7 supports path/header routing | L7 adds TLS termination and parsing cost |
+
+## Trade-offs and limitations
+
+- **Health-check lag:** Between a server crashing and the health checker declaring it down, requests sent to that instance fail unless retried idempotently.
+- **Sticky sessions (affinity):** Binding a user to one server simplifies in-memory state, but creates uneven load and drops sessions when that server restarts. Externalizing session state into a shared store is usually cleaner.
+- **Single point of failure:** A solitary load balancer is still one machine; production setups pair balancers via floating IPs, DNS failover, or BGP equal-cost multipath routing.
+
+## Numbers to remember
+
+- **Order of magnitude:** An extra local network hop through an L4/L7 proxy inside the same datacenter typically adds sub-millisecond to a few milliseconds of latency, depending on TLS termination and payload size.
+- **Health check interval:** Commonly tuned in seconds (for example, 2–10s with 2–3 consecutive failures) to balance fast failover against false positives during brief GC pauses.

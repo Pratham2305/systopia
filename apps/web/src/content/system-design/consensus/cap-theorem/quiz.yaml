@@ -1,0 +1,24 @@
+items:
+  - id: cap-real-choice
+    type: mcq
+    question: "Because network partitions cannot be prevented in distributed systems, what is the practical design decision CAP highlights?"
+    options:
+      - "Whether to sacrifice strict linearizable consistency (AP) or availability on isolated nodes (CP) during a partition"
+      - "Whether to drop network cables so partitions never happen"
+      - "Whether to store data in SQL or JSON format"
+    answerIndex: 0
+    explanation: "Real distributed networks experience packet loss and delays, so systems choose between rejecting unverified requests (CP) or serving potentially stale responses (AP)."
+  - id: cap-consistency-meaning
+    type: mcq
+    question: "What does 'Consistency' specifically refer to in the formal proof of the CAP theorem?"
+    options:
+      - "Linearizability (single-copy atomic read/write semantics)"
+      - "Foreign-key constraints in SQL"
+      - "Eventual convergence after 24 hours"
+    answerIndex: 0
+    explanation: "In CAP, Consistency means linearizability across nodes—distinct from ACID consistency (application invariants)."
+  - id: cap-pacelc-flip
+    type: flip
+    question: "What does PACELC add beyond CAP when there is no network partition?"
+    answer: "Even when no partition exists (Else), distributed systems still trade off Latency (L) versus Consistency (C)—for example, asynchronous versus synchronous replication."
+    explanation: "CAP only governs behavior during a partition, while PACELC describes the everyday latency cost of synchronous consistency."

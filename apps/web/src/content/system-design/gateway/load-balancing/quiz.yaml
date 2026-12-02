@@ -1,0 +1,24 @@
+items:
+  - id: lb-slow-server
+    type: mcq
+    question: "One backend server becomes 5x slower than its peers due to noisy neighbors, though it still passes basic health checks. Which routing policy handles this best?"
+    options:
+      - "Least-connections"
+      - "Strict round-robin"
+      - "Static IP modulo hashing"
+    answerIndex: 0
+    explanation: "Round-robin and static hashing continue sending equal traffic regardless of how fast requests finish. Least-connections notices in-flight requests piling up on the slow server and shifts new work elsewhere."
+  - id: lb-l4-vs-l7
+    type: mcq
+    question: "Why would a team choose a Layer-7 load balancer over a Layer-4 load balancer?"
+    options:
+      - "To route requests based on HTTP URL paths, headers, or cookies"
+      - "To eliminate TLS encryption completely"
+      - "Because Layer-7 skips TCP handshakes altogether"
+    answerIndex: 0
+    explanation: "Layer-7 balancers inspect application-layer metadata (paths, hosts, headers) at the cost of TLS termination and higher CPU usage."
+  - id: lb-sticky-tradeoff
+    type: flip
+    question: "What is the main operational downside of sticky sessions on a load balancer?"
+    answer: "Traffic can skew unevenly across backends, and rolling deploys or node crashes drop user sessions unless state is externalized."
+    explanation: "Storing session state in a shared store keeps backends stateless so any healthy instance can serve any request."
