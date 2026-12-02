@@ -1,0 +1,507 @@
+import type { PlannedTopicDef } from './types.ts';
+
+/**
+ * Planned topics manifest derived from Section 10.1 (60 core topics) plus
+ * placeholder landmarks for non-SD districts (Algorithms, Colosseum, Chaos,
+ * Library) so every district on the 16-district map feels complete.
+ *
+ * These entries stay out of Astro content collections, search, and sitemap.
+ * Whenever an authored topic shares an `id`, it automatically replaces its placeholder.
+ */
+export const PLANNED_TOPICS: readonly PlannedTopicDef[] = [
+  // Foundations Village (#1, #2, #3, #7, #55)
+  {
+    id: 'scalability',
+    title: 'Scalability',
+    district: 'foundations',
+    landmark: 'town-square',
+    tier: 'A',
+  },
+  {
+    id: 'availability',
+    title: 'Availability',
+    district: 'foundations',
+    landmark: 'clocktower',
+    tier: 'A',
+    anchor: 'scalability',
+  },
+  {
+    id: 'reliability',
+    title: 'Reliability',
+    district: 'foundations',
+    landmark: 'inspection-hut',
+    tier: 'B',
+  },
+  {
+    id: 'horizontal-vs-vertical-scaling',
+    title: 'Horizontal vs Vertical Scaling',
+    district: 'foundations',
+    landmark: 'skyscraper',
+    tier: 'B',
+  },
+  {
+    id: 'system-design-tradeoffs',
+    title: 'System Design Trade-offs',
+    district: 'foundations',
+    landmark: 'scales',
+    tier: 'B',
+  },
+
+  // Gateway Harbor (#6, #18, #19, #20, #21, #22, #54)
+  {
+    id: 'load-balancing',
+    title: 'Load Balancing',
+    district: 'gateway',
+    landmark: 'roundabout',
+    tier: 'A',
+  },
+  {
+    id: 'api-gateway',
+    title: 'API Gateway',
+    district: 'gateway',
+    landmark: 'city-gate',
+    tier: 'B',
+    anchor: 'load-balancing',
+  },
+  {
+    id: 'rate-limiting',
+    title: 'Rate Limiting',
+    district: 'gateway',
+    landmark: 'tollbooth',
+    tier: 'A',
+  },
+  {
+    id: 'rate-limiting-algorithms',
+    title: 'Rate Limiting Algorithms',
+    district: 'gateway',
+    landmark: 'tollbooth-wings',
+    tier: 'A',
+    anchor: 'rate-limiting',
+  },
+  { id: 'cdn', title: 'CDN', district: 'gateway', landmark: 'lighthouse', tier: 'A' },
+  {
+    id: 'api-design',
+    title: 'API Design',
+    district: 'gateway',
+    landmark: 'service-counter',
+    tier: 'B',
+  },
+  {
+    id: 'rest-vs-graphql-vs-grpc',
+    title: 'REST vs GraphQL vs gRPC',
+    district: 'gateway',
+    landmark: 'three-counters',
+    tier: 'B',
+    anchor: 'api-design',
+  },
+
+  // Speed Meadow (#16, #17)
+  {
+    id: 'caching-strategies',
+    title: 'Caching Strategies',
+    district: 'speed',
+    landmark: 'cache-shed',
+    tier: 'A',
+  },
+  {
+    id: 'cache-eviction-policies',
+    title: 'Cache Eviction Policies',
+    district: 'speed',
+    landmark: 'overflow-bins',
+    tier: 'A',
+    anchor: 'caching-strategies',
+  },
+
+  // Data Mountains (#11, #12, #13, #14, #15, #40, #41, #42, #43)
+  {
+    id: 'database-sharding',
+    title: 'Database Sharding',
+    district: 'data',
+    landmark: 'winged-library',
+    tier: 'A',
+  },
+  {
+    id: 'database-replication',
+    title: 'Database Replication',
+    district: 'data',
+    landmark: 'twin-buildings',
+    tier: 'A',
+  },
+  {
+    id: 'database-partitioning',
+    title: 'Database Partitioning',
+    district: 'data',
+    landmark: 'sliced-hall',
+    tier: 'B',
+  },
+  {
+    id: 'sql-vs-nosql',
+    title: 'SQL vs NoSQL',
+    district: 'data',
+    landmark: 'cabinet-bins',
+    tier: 'C',
+  },
+  {
+    id: 'database-indexing',
+    title: 'Database Indexing',
+    district: 'data',
+    landmark: 'card-catalog',
+    tier: 'A',
+  },
+  {
+    id: 'db-connection-pooling',
+    title: 'DB Connection Pooling',
+    district: 'data',
+    landmark: 'taxi-stand',
+    tier: 'A',
+  },
+  {
+    id: 'object-storage',
+    title: 'Object Storage',
+    district: 'data',
+    landmark: 'warehouse',
+    tier: 'B',
+  },
+  {
+    id: 'data-replication-strategies',
+    title: 'Data Replication Strategies',
+    district: 'data',
+    landmark: 'courier-routes',
+    tier: 'B',
+    anchor: 'database-replication',
+  },
+  {
+    id: 'search-systems',
+    title: 'Search Systems',
+    district: 'data',
+    landmark: 'lighthouse-catalog',
+    tier: 'A',
+  },
+
+  // Messaging Bay (#23, #24, #25, #44, #45, #46)
+  {
+    id: 'message-queues',
+    title: 'Message Queues',
+    district: 'messaging',
+    landmark: 'post-office',
+    tier: 'A',
+  },
+  {
+    id: 'event-driven-architecture',
+    title: 'Event-Driven Architecture',
+    district: 'messaging',
+    landmark: 'town-crier',
+    tier: 'B',
+  },
+  {
+    id: 'pub-sub',
+    title: 'Pub/Sub',
+    district: 'messaging',
+    landmark: 'radio-tower',
+    tier: 'B',
+    anchor: 'event-driven-architecture',
+  },
+  {
+    id: 'real-time-processing',
+    title: 'Real-Time Processing',
+    district: 'messaging',
+    landmark: 'live-ticker',
+    tier: 'B',
+  },
+  {
+    id: 'batch-processing',
+    title: 'Batch Processing',
+    district: 'messaging',
+    landmark: 'factory',
+    tier: 'B',
+  },
+  {
+    id: 'stream-processing',
+    title: 'Stream Processing',
+    district: 'messaging',
+    landmark: 'river-gates',
+    tier: 'A',
+  },
+
+  // Consensus Desert (#8, #9, #10, #33, #34, #35, #36)
+  {
+    id: 'cap-theorem',
+    title: 'CAP Theorem',
+    district: 'consensus',
+    landmark: 'twin-doors',
+    tier: 'A',
+  },
+  {
+    id: 'pacelc',
+    title: 'PACELC',
+    district: 'consensus',
+    landmark: 'clock-hall',
+    tier: 'B',
+    anchor: 'cap-theorem',
+  },
+  {
+    id: 'consistency-models',
+    title: 'Consistency Models',
+    district: 'consensus',
+    landmark: 'timeline-plaza',
+    tier: 'A',
+  },
+  {
+    id: 'distributed-locking',
+    title: 'Distributed Locking',
+    district: 'consensus',
+    landmark: 'guarded-hook',
+    tier: 'A',
+  },
+  {
+    id: 'leader-election',
+    title: 'Leader Election',
+    district: 'consensus',
+    landmark: 'throne-room',
+    tier: 'A',
+  },
+  {
+    id: 'consensus-algorithms',
+    title: 'Consensus Algorithms',
+    district: 'consensus',
+    landmark: 'council-hall',
+    tier: 'A',
+    anchor: 'leader-election',
+  },
+  {
+    id: 'consistent-hashing',
+    title: 'Consistent Hashing',
+    district: 'consensus',
+    landmark: 'hash-ring',
+    tier: 'A',
+  },
+
+  // Resilience Fortress (#4, #5, #37, #38, #39, #49)
+  {
+    id: 'fault-tolerance',
+    title: 'Fault Tolerance',
+    district: 'resilience',
+    landmark: 'redundant-wall',
+    tier: 'B',
+  },
+  {
+    id: 'high-availability',
+    title: 'High Availability',
+    district: 'resilience',
+    landmark: 'twin-gatehouse',
+    tier: 'B',
+    anchor: 'fault-tolerance',
+  },
+  {
+    id: 'circuit-breaker',
+    title: 'Circuit Breaker',
+    district: 'resilience',
+    landmark: 'substation',
+    tier: 'A',
+  },
+  {
+    id: 'retry-mechanisms',
+    title: 'Retry Mechanisms',
+    district: 'resilience',
+    landmark: 'doorbell',
+    tier: 'A',
+  },
+  {
+    id: 'backpressure',
+    title: 'Backpressure',
+    district: 'resilience',
+    landmark: 'pressure-valve',
+    tier: 'A',
+  },
+  {
+    id: 'disaster-recovery',
+    title: 'Disaster Recovery',
+    district: 'resilience',
+    landmark: 'bunker',
+    tier: 'B',
+  },
+
+  // Microservices Metropolis (#26, #27, #28, #29, #30, #31, #32)
+  {
+    id: 'microservices',
+    title: 'Microservices',
+    district: 'microservices',
+    landmark: 'city-blocks',
+    tier: 'B',
+  },
+  {
+    id: 'monolith',
+    title: 'Monolith',
+    district: 'microservices',
+    landmark: 'great-hall',
+    tier: 'B',
+    anchor: 'microservices',
+  },
+  {
+    id: 'service-discovery',
+    title: 'Service Discovery',
+    district: 'microservices',
+    landmark: 'directory',
+    tier: 'B',
+  },
+  {
+    id: 'distributed-transactions',
+    title: 'Distributed Transactions',
+    district: 'microservices',
+    landmark: 'multi-vault',
+    tier: 'B',
+  },
+  {
+    id: 'saga-pattern',
+    title: 'Saga Pattern',
+    district: 'microservices',
+    landmark: 'relay-undo',
+    tier: 'A',
+    anchor: 'distributed-transactions',
+  },
+  {
+    id: 'two-phase-commit',
+    title: 'Two-Phase Commit',
+    district: 'microservices',
+    landmark: 'roll-call',
+    tier: 'A',
+    anchor: 'distributed-transactions',
+  },
+  {
+    id: 'idempotency',
+    title: 'Idempotency',
+    district: 'microservices',
+    landmark: 'stamp-card',
+    tier: 'A',
+  },
+
+  // Observatory Hill (#47, #48)
+  {
+    id: 'observability',
+    title: 'Observability',
+    district: 'observatory',
+    landmark: 'dome',
+    tier: 'B',
+  },
+  {
+    id: 'logging-monitoring-tracing',
+    title: 'Logging, Monitoring, Tracing',
+    district: 'observatory',
+    landmark: 'telescope',
+    tier: 'A',
+    anchor: 'observability',
+  },
+
+  // Security Keep (#50, #51, #52, #53)
+  {
+    id: 'security-authentication',
+    title: 'Security & Authentication',
+    district: 'security',
+    landmark: 'gate-guard',
+    tier: 'B',
+  },
+  {
+    id: 'authorization-rbac',
+    title: 'Authorization & RBAC',
+    district: 'security',
+    landmark: 'keycard-desk',
+    tier: 'A',
+    anchor: 'security-authentication',
+  },
+  {
+    id: 'encryption',
+    title: 'Encryption',
+    district: 'security',
+    landmark: 'combo-vault',
+    tier: 'A',
+  },
+  {
+    id: 'multi-tenancy',
+    title: 'Multi-Tenancy',
+    district: 'security',
+    landmark: 'apartment-block',
+    tier: 'B',
+  },
+
+  // Cloud Cove (#56, #57, #58, #59)
+  {
+    id: 'cloud-architecture',
+    title: 'Cloud Architecture',
+    district: 'cloud',
+    landmark: 'cove-skyline',
+    tier: 'B',
+  },
+  {
+    id: 'containerization',
+    title: 'Containerization',
+    district: 'cloud',
+    landmark: 'container-yard',
+    tier: 'B',
+  },
+  {
+    id: 'kubernetes-architecture',
+    title: 'Kubernetes Architecture',
+    district: 'cloud',
+    landmark: 'harbor-cranes',
+    tier: 'A',
+    anchor: 'containerization',
+  },
+  {
+    id: 'infrastructure-as-code',
+    title: 'Infrastructure as Code',
+    district: 'cloud',
+    landmark: 'blueprint-office',
+    tier: 'B',
+  },
+
+  // Future Peak (#60)
+  {
+    id: 'ai-system-design',
+    title: 'AI System Design',
+    district: 'future',
+    landmark: 'hilltop-lab',
+    tier: 'B',
+  },
+
+  // Landmark placeholders for Phase 4-6 special districts (Section 4.2)
+  {
+    id: 'algo-sorting-island',
+    title: 'Sorting & Search Island',
+    district: 'algorithms',
+    landmark: 'algo-island',
+    tier: 'A',
+    tldr: 'Coming soon — Algorithms Lab arrives in Phase 4.',
+  },
+  {
+    id: 'algo-graphs-island',
+    title: 'Graphs & Pathfinding Pier',
+    district: 'algorithms',
+    landmark: 'graph-bridge',
+    tier: 'A',
+    tldr: 'Coming soon — Graph algorithms arrive in Phase 4.',
+  },
+  {
+    id: 'case-url-shortener',
+    title: 'Colosseum Case Arena',
+    district: 'colosseum',
+    landmark: 'arena',
+    tier: 'B',
+    tldr: 'Coming soon — Interactive Design X case studies arrive in Phase 6.',
+  },
+  {
+    id: 'failure-chaos-lab',
+    title: 'Chaos Fracture Lab',
+    district: 'chaos',
+    landmark: 'chaos-crater',
+    tier: 'A',
+    tldr: 'Coming soon — Failure & incident scenarios arrive in Phase 6.',
+  },
+  {
+    id: 'library-revision-hall',
+    title: 'Revision Grand Hall',
+    district: 'library',
+    landmark: 'library',
+    tier: 'C',
+    tldr: 'Coming soon — Cheat sheets, flashcards, and Sprint planner arrive in Phase 5.',
+  },
+];

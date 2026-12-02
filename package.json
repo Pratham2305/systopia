@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "pnpm --filter @systopia/web dev",
     "build": "pnpm validate:content && pnpm --filter \"./packages/*\" build && pnpm --filter @systopia/web build",
+    "build:registry": "node tools/build-registry.ts",
     "preview": "pnpm --filter @systopia/web preview",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome check .",

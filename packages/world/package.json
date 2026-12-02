@@ -4,13 +4,20 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./data": "./src/data.ts"
   },
   "scripts": {
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@types/easystarjs": "0.3.4",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "@systopia/viz-core": "workspace:*",
+    "easystarjs": "0.4.4",
+    "phaser": "3.90.0"
   }
 }

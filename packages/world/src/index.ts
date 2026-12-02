@@ -1,2 +1,5 @@
-// Phaser 3 overworld engine will be implemented in Phase 3.
-export const WORLD_READY = true;
+export * from './assets/asset-manifest.ts';
+export * from './data.ts';
+export * from './runtime/listener-tracker.ts';
+export * from './runtime/mountWorld.ts';
+export * from './runtime/pathfinding.ts';

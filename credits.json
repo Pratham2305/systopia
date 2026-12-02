@@ -40,6 +40,30 @@
       "sourceUrl": "https://lucide.dev/",
       "license": "ISC",
       "notes": "UI iconography."
+    },
+    {
+      "name": "Phaser 3 (3.90.0)",
+      "category": "engine",
+      "author": "Richard Davey / Photon Storm Ltd",
+      "sourceUrl": "https://phaser.io/",
+      "license": "MIT",
+      "notes": "2D HTML5 game engine dynamically loaded on /world."
+    },
+    {
+      "name": "EasyStar.js (0.4.4)",
+      "category": "library",
+      "author": "Bryce Neal",
+      "sourceUrl": "https://easystarjs.com/",
+      "license": "MIT",
+      "notes": "Grid A* pathfinding for click/tap-to-move navigation on /world."
+    },
+    {
+      "name": "Systopia Procedural World Sprites",
+      "category": "art",
+      "author": "Systopia Contributors",
+      "sourceUrl": "https://kenney.nl/",
+      "license": "CC0-1.0",
+      "notes": "Procedural fallback tiles and landmark silhouettes behind WorldAssetManifest; ready for drop-in Kenney CC0 sprite sheets in apps/web/public/world-assets/kenney/."
     }
   ]
 }
